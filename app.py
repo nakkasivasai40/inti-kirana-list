@@ -287,6 +287,53 @@ def api_logout():
 def api_me():
     return jsonify({'user': session.get('user')})
 
+# ---------------- Profile API (Shopkeeper, Dealer, Customer, Admin) ----------------
+@app.route('/api/profile', methods=['GET', 'PUT'])
+@role_required('shopkeeper', 'dealer', 'customer', 'admin')
+def user_profile():
+    conn = get_db()
+    user_id = session['user']['id']
+
+    if request.method == 'GET':
+        row = conn.execute(
+            'SELECT id, username, role, full_name, phone, address, qr_code FROM users WHERE id = ?',
+            (user_id,)
+        ).fetchone()
+        conn.close()
+        if not row:
+            return jsonify({'error': 'User not found'}), 404
+        return jsonify(dict(row))
+
+    data = request.get_json() or {}
+    full_name = (data.get('full_name') or '').strip()
+    phone = (data.get('phone') or '').strip()
+    address = (data.get('address') or '').strip()
+    new_password = (data.get('new_password') or '').strip()
+
+    if not full_name:
+        conn.close()
+        return jsonify({'error': 'Name cannot be empty'}), 400
+
+    if new_password:
+        conn.execute(
+            'UPDATE users SET full_name = ?, phone = ?, address = ?, password_hash = ? WHERE id = ?',
+            (full_name, phone, address, generate_password_hash(new_password), user_id)
+        )
+    else:
+        conn.execute(
+            'UPDATE users SET full_name = ?, phone = ?, address = ? WHERE id = ?',
+            (full_name, phone, address, user_id)
+        )
+    conn.commit()
+    updated = conn.execute(
+        'SELECT id, username, role, full_name, phone, address, qr_code FROM users WHERE id = ?',
+        (user_id,)
+    ).fetchone()
+    conn.close()
+
+    session['user'] = dict(updated)
+    return jsonify({'message': 'Profile updated successfully', 'user': dict(updated)})
+
 # ---------------- Admin User Management ----------------
 @app.route('/api/admin/users', methods=['GET'])
 @role_required('admin')
