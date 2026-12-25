@@ -3,313 +3,400 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Customer Portal — Inti Kirana List</title>
+  <title>Customer Portal - Inti Kirana List</title>
   <link rel="manifest" href="/manifest.json">
-  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; transition: background 0.2s, color 0.2s; }
+    header { background: #0f766e; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+    header img { height: 32px; border-radius: 6px; background: #fff; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-primary { background: #0f766e; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #374151; color: #fff; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 14px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .hidden { display: none; }
+    input, select { width: 100%; padding: 9px; margin: 6px 0; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #1f2937; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+    th { background: #f9fafb; }
+    .profile-flex { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+    .qr-box { text-align: center; }
+    .qr-box img { width: 130px; height: 130px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
+    .msg { font-size: 13px; margin-top: 6px; font-weight: bold; }
+    .info-box { padding: 10px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; color: #166534; margin-top: 10px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; }
+
+    /* Dark Mode Styles */
+    body.dark-mode { background: #111827; color: #f3f4f6; }
+    body.dark-mode .card { background: #1f2937; color: #f3f4f6; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+    body.dark-mode input, body.dark-mode select { background: #374151; color: #f9fafb; border-color: #4b5563; }
+    body.dark-mode th { background: #374151; color: #f9fafb; }
+    body.dark-mode th, body.dark-mode td { border-color: #4b5563; }
+    body.dark-mode .info-box { background: #14532d; color: #f0fdf4; border-color: #22c55e; }
+  </style>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="brand" style="display:flex; align-items:center; gap:8px;">
-      <img src="/static/logo.png" alt="Logo" style="height:28px; width:28px; object-fit:contain; border-radius:6px;">
-      <span>Customer Portal</span>
+
+<header>
+  <h2><img src="/api/logo" alt="Logo"> Inti Kirana - Customer</h2>
+  <div class="header-actions">
+    <button id="theme-toggle" class="btn btn-secondary" onclick="toggleTheme()">🌙 Dark</button>
+    <button id="logout-btn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Auth Section (Login / Register) -->
+  <div id="auth-section" class="card" style="max-width: 420px; margin: 36px auto;">
+    <div class="tabs">
+      <button id="tab-login" class="btn btn-primary" onclick="switchAuthTab('login')">Login</button>
+      <button id="tab-register" class="btn btn-secondary" onclick="switchAuthTab('register')">Register</button>
     </div>
-    <div class="nav-controls">
-      <button id="netToggleBtn" class="btn btn-outline btn-sm" onclick="toggleNetMode()">🟢 Online</button>
-      <button id="themeToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTheme()">🌙 Dark</button>
-      <button id="installBtn" class="btn btn-sm" onclick="installApp()">📲 Install App</button>
-      <a href="/" class="btn btn-outline btn-sm">Home</a>
-      <button id="logoutBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="logout()">Logout</button>
-    </div>
-  </nav>
 
-  <!-- Customer Login / Register Screen with Logo -->
-  <div id="authSection" class="center-screen">
-    <div class="card login-card" style="text-align:center;">
-      <img src="/static/logo.png" alt="Inti Kirana List Logo" style="width:110px; height:110px; object-fit:contain; margin:0 auto 10px auto; display:block;">
+    <form id="login-form">
+      <input type="text" id="login-username" placeholder="Username" required>
+      <input type="password" id="login-password" placeholder="Password" required>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Login</button>
+      <p id="login-msg" class="msg" style="color:#dc2626;"></p>
+    </form>
 
-      <div class="tabs" style="justify-content:center;">
-        <button id="tabLogin" class="btn btn-sm" onclick="switchTab('login')">Login</button>
-        <button id="tabReg" class="btn btn-outline btn-sm" onclick="switchTab('register')">Register</button>
-      </div>
-
-      <div id="loginBox">
-        <h2>Customer Login</h2>
-        <p style="color:var(--muted); font-size:0.85rem; margin-bottom:10px;">
-          
-        </p>
-        <input type="text" id="loginUser" placeholder="Username">
-        <input type="password" id="loginPass" placeholder="Password">
-        <button class="btn" style="width:100%;" onclick="customerLogin()">Login</button>
-      </div>
-
-      <div id="regBox" style="display:none;">
-        <h2>Customer Register</h2>
-        <input type="text" id="rName" placeholder="Full Name">
-        <input type="text" id="rPhone" placeholder="Phone Number">
-        <input type="text" id="rAddress" placeholder="Delivery Address (House No, Street, Landmark)">
-        <input type="text" id="rUser" placeholder="Choose Username">
-        <input type="password" id="rPass" placeholder="Choose Password">
-        <button class="btn btn-success" style="width:100%;" onclick="customerRegister()">Create Account</button>
-      </div>
-      <p id="authMsg" style="color:var(--out-stock); margin-top:8px; font-size:0.85rem;"></p>
-    </div>
+    <form id="register-form" class="hidden">
+      <input type="text" id="reg-fullname" placeholder="Full Name" required>
+      <input type="text" id="reg-phone" placeholder="Phone Number">
+      <input type="text" id="reg-address" placeholder="Home Address">
+      <input type="text" id="reg-username" placeholder="Choose Username" required>
+      <input type="password" id="reg-password" placeholder="Choose Password" required>
+      <button type="submit" class="btn btn-green" style="width:100%; margin-top:8px;">Create Account</button>
+      <p id="reg-msg" class="msg" style="color:#dc2626;"></p>
+    </form>
   </div>
 
-  <!-- Logged-in Customer Dashboard -->
-  <div id="dashSection" class="container" style="display:none;">
+  <!-- Dashboard Section -->
+  <div id="dashboard-section" class="hidden">
+
+    <!-- Profile & QR Section -->
     <div class="card">
-      <h3>👋 Welcome, <span id="welcomeName">Customer</span></h3>
-      <p style="color:var(--muted); font-size:0.9rem;">ID: <code id="welcomeUser"></code> | Saved Address: <span id="welcomeAddr"></span></p>
+      <h3 style="margin-top:0;">My Profile & QR Code</h3>
+      <div class="profile-flex">
+        <div class="qr-box">
+          <img id="profile-qr-img" src="" alt="QR Code">
+          <p id="profile-qr-text" style="font-size:12px; font-weight:bold; margin:6px 0 0;"></p>
+        </div>
+        <form id="profile-form" style="flex:1; min-width:220px;">
+          <input type="text" id="prof-name" placeholder="Full Name" required>
+          <input type="text" id="prof-phone" placeholder="Phone Number">
+          <input type="text" id="prof-address" placeholder="Delivery Address">
+          <input type="password" id="prof-password" placeholder="New Password (Optional)">
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Save Profile</button>
+          <p id="prof-msg" class="msg"></p>
+        </form>
+      </div>
     </div>
 
+    <!-- Search Shop (Shop peru enter chesthe aa shop list vasthundi) -->
     <div class="card">
-      <h3>📦 Track Your Order</h3>
-      <div class="row">
-        <input type="text" id="trackInput" placeholder="Enter Tracking Code (e.g. ORD-1234)">
-        <button class="btn" style="flex:0 0 auto;" onclick="trackOrder()">Track</button>
-      </div>
-      <div id="trackResult" style="display:none; margin-top:12px;">
-        <p><strong>Order:</strong> <code id="tCode"></code> | <strong>Status:</strong> <span id="tStatus" class="badge badge-in"></span></p>
-        <p style="margin-top:6px;"><strong>Delivery Address:</strong> <span id="tAddress" style="color:var(--muted);"></span></p>
-        <div class="track-steps" id="trackSteps"></div>
+      <h3 style="margin-top:0;">Search Shop</h3>
+      <input type="text" id="shop-search" list="shop-names-list" placeholder="Type shop name (e.g. Sri Lakshmi Kirana)" oninput="onShopSearch()">
+      <datalist id="shop-names-list"></datalist>
+      <button class="btn btn-green" onclick="onShopSearch()" style="margin-top:6px;">Search Shop</button>
+
+      <div id="shop-details-box"></div>
+      <div id="shop-products-box" style="overflow-x:auto;"></div>
+      <div id="order-action-box" class="hidden" style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="placeCustomerOrder()">Place Order</button>
+        <p id="order-msg" class="msg"></p>
       </div>
     </div>
 
+    <!-- My Orders -->
     <div class="card">
-      <h3>📋 Kirana Items (Item Code, Availability &amp; Unit Selection)</h3>
-      <div class="table-wrap">
+      <h3 style="margin-top:0;">My Orders</h3>
+      <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr>
-              <th>Item Code</th>
-              <th>Item</th>
-              <th>Base Unit</th>
-              <th>Availability</th>
-              <th style="min-width: 155px;">Select Qty / Unit</th>
-            </tr>
+            <tr><th>Tracking Code</th><th>Items</th><th>Status</th><th>Date</th></tr>
           </thead>
-          <tbody id="catalogTable"></tbody>
-        </table>
-      </div>
-      <div class="row" style="margin-top:14px;">
-        <input type="text" id="cAddress" placeholder="Delivery Address (edit if different)">
-        <button class="btn btn-success" style="flex:0 0 auto;" onclick="placeOrder()">Place Order</button>
-      </div>
-      <p id="orderMsg" style="margin-top:8px; font-weight:600; color:var(--in-stock);"></p>
-    </div>
-
-    <div class="card">
-      <h3>🧾 My Orders</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Tracking Code</th>
-              <th>Items</th>
-              <th>Address</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="myOrdersTable"></tbody>
+          <tbody id="my-orders-tbody"></tbody>
         </table>
       </div>
     </div>
+
   </div>
+</div>
 
-  <script src="/static/app.js"></script>
-  <script>
-    const STEPS = ['Pending', 'Accepted', 'Packed', 'Out for Delivery', 'Delivered'];
-    let CATALOG = [];
-    let CURRENT_USER = null;
+<script>
+// Theme (Dark / Light) Persistence
+function applyTheme(theme) {
+  const btn = document.getElementById('theme-toggle');
+  if (theme === 'dark') {
+    document.body.classList.add('dark-mode');
+    if (btn) btn.textContent = '☀️ Light';
+  } else {
+    document.body.classList.remove('dark-mode');
+    if (btn) btn.textContent = '🌙 Dark';
+  }
+}
 
-    function buildQtyOptions(baseUnit) {
-      const u = (baseUnit || '').toLowerCase();
-      if (u.includes('kg') && !u.includes('bag')) {
-        return `
-          <option value="0" data-label="0">0 (Select)</option>
-          <option value="0.25" data-label="1/4 kg (250g)">1/4 kg (250g)</option>
-          <option value="0.5" data-label="1/2 kg (500g)">1/2 kg (500g)</option>
-          <option value="0.75" data-label="3/4 kg (750g)">3/4 kg (750g)</option>
-          <option value="1" data-label="1 kg">1 kg</option>
-          <option value="1.5" data-label="1 1/2 kg">1 1/2 kg</option>
-          <option value="2" data-label="2 kg">2 kg</option>
-          <option value="3" data-label="3 kg">3 kg</option>
-          <option value="5" data-label="5 kg">5 kg</option>
-        `;
-      }
-      if (u.includes('l')) {
-        return `
-          <option value="0" data-label="0">0 (Select)</option>
-          <option value="0.25" data-label="1/4 L (250ml)">1/4 L (250ml)</option>
-          <option value="0.5" data-label="1/2 L (500ml)">1/2 L (500ml)</option>
-          <option value="1" data-label="1 L">1 L</option>
-          <option value="2" data-label="2 L">2 L</option>
-          <option value="5" data-label="5 L">5 L</option>
-        `;
-      }
-      return `
-        <option value="0" data-label="0">0 (Select)</option>
-        <option value="0.25" data-label="1/4 (${baseUnit})">1/4 (${baseUnit})</option>
-        <option value="0.5" data-label="1/2 (${baseUnit})">1/2 (${baseUnit})</option>
-        <option value="1" data-label="1 (${baseUnit})">1 (${baseUnit})</option>
-        <option value="2" data-label="2 (${baseUnit})">2 (${baseUnit})</option>
-        <option value="3" data-label="3 (${baseUnit})">3 (${baseUnit})</option>
-        <option value="5" data-label="5 (${baseUnit})">5 (${baseUnit})</option>
-      `;
-    }
+function toggleTheme() {
+  const isDark = document.body.classList.contains('dark-mode');
+  const nextTheme = isDark ? 'light' : 'dark';
+  localStorage.setItem('inti-kirana-theme', nextTheme);
+  applyTheme(nextTheme);
+}
 
-    function switchTab(tab) {
-      document.getElementById('loginBox').style.display = tab === 'login' ? 'block' : 'none';
-      document.getElementById('regBox').style.display = tab === 'register' ? 'block' : 'none';
-      document.getElementById('tabLogin').className = tab === 'login' ? 'btn btn-sm' : 'btn btn-outline btn-sm';
-      document.getElementById('tabReg').className = tab === 'register' ? 'btn btn-sm' : 'btn btn-outline btn-sm';
-      document.getElementById('authMsg').textContent = '';
-    }
+applyTheme(localStorage.getItem('inti-kirana-theme') || 'light');
 
-    async function customerLogin() {
-      const username = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const res = await fetch('/api/login', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ username, password, role: 'customer' })
-      });
-      const data = await res.json();
-      if (!res.ok) { document.getElementById('authMsg').textContent = data.error || 'Login failed'; return; }
-      CURRENT_USER = data.user;
-      localStorage.setItem('kirana_cached_user', JSON.stringify(data.user));
-      showDashboard();
-    }
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+  document.getElementById('register-form').classList.toggle('hidden', isLogin);
+  document.getElementById('tab-login').className = isLogin ? 'btn btn-primary' : 'btn btn-secondary';
+  document.getElementById('tab-register').className = !isLogin ? 'btn btn-primary' : 'btn btn-secondary';
+}
 
-    async function customerRegister() {
-      const body = {
-        full_name: document.getElementById('rName').value.trim(),
-        phone: document.getElementById('rPhone').value.trim(),
-        address: document.getElementById('rAddress').value.trim(),
-        username: document.getElementById('rUser').value.trim(),
-        password: document.getElementById('rPass').value
-      };
-      const res = await fetch('/api/customer/register', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (!res.ok) { document.getElementById('authMsg').textContent = data.error || 'Registration failed'; return; }
-      CURRENT_USER = data.user;
-      localStorage.setItem('kirana_cached_user', JSON.stringify(data.user));
-      showDashboard();
-    }
+async function checkAuth() {
+  const res = await fetch('/api/me', { cache: 'no-store' });
+  const data = await res.json();
+  if (data.user && data.user.role === 'customer') {
+    showDashboard();
+  }
+}
 
-    function showDashboard() {
-      document.getElementById('authSection').style.display = 'none';
-      document.getElementById('dashSection').style.display = 'block';
-      document.getElementById('logoutBtn').style.display = 'inline-flex';
-      document.getElementById('welcomeName').textContent = CURRENT_USER.full_name;
-      document.getElementById('welcomeUser').textContent = CURRENT_USER.username;
-      document.getElementById('welcomeAddr').textContent = CURRENT_USER.address || 'Not set';
-      document.getElementById('cAddress').value = CURRENT_USER.address || '';
-      loadCatalog();
-      loadMyOrders();
-    }
+function showDashboard() {
+  document.getElementById('auth-section').classList.add('hidden');
+  document.getElementById('dashboard-section').classList.remove('hidden');
+  document.getElementById('logout-btn').classList.remove('hidden');
+  loadProfile();
+  loadShopDirectory();
+  loadMyOrders();
+}
 
-    async function loadCatalog() {
-      try {
-        const res = await fetch('/api/products');
-        if (res.ok) {
-          CATALOG = await res.json();
-          localStorage.setItem('kirana_cust_catalog', JSON.stringify(CATALOG));
-        }
-      } catch {
-        CATALOG = JSON.parse(localStorage.getItem('kirana_cust_catalog') || '[]');
-      }
-      document.getElementById('catalogTable').innerHTML = CATALOG.map(p => {
-        const cls = p.stock_status === 'In Stock' ? 'badge-in' : (p.stock_status === 'Low Stock' ? 'badge-low' : 'badge-out');
-        return `
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: document.getElementById('login-username').value.trim(),
+      password: document.getElementById('login-password').value,
+      role: 'customer'
+    })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    showDashboard();
+  } else {
+    document.getElementById('login-msg').textContent = data.error || 'Login failed';
+  }
+});
+
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/customer/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name: document.getElementById('reg-fullname').value.trim(),
+      phone: document.getElementById('reg-phone').value.trim(),
+      address: document.getElementById('reg-address').value.trim(),
+      username: document.getElementById('reg-username').value.trim(),
+      password: document.getElementById('reg-password').value
+    })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    showDashboard();
+  } else {
+    document.getElementById('reg-msg').textContent = data.error || 'Registration failed';
+  }
+});
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  location.reload();
+}
+
+async function loadProfile() {
+  const res = await fetch('/api/profile', { cache: 'no-store' });
+  if (!res.ok) return;
+  const user = await res.json();
+  document.getElementById('prof-name').value = user.full_name || '';
+  document.getElementById('prof-phone').value = user.phone || '';
+  document.getElementById('prof-address').value = user.address || '';
+  document.getElementById('profile-qr-text').textContent = user.qr_code || '';
+  document.getElementById('profile-qr-img').src = `/api/qr/${user.qr_code}?t=${Date.now()}`;
+}
+
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name: document.getElementById('prof-name').value.trim(),
+      phone: document.getElementById('prof-phone').value.trim(),
+      address: document.getElementById('prof-address').value.trim(),
+      new_password: document.getElementById('prof-password').value.trim()
+    })
+  });
+  const data = await res.json();
+  const msg = document.getElementById('prof-msg');
+  if (res.ok) {
+    msg.style.color = '#16a34a';
+    msg.textContent = 'Profile updated successfully!';
+    document.getElementById('prof-password').value = '';
+    await loadProfile();
+  } else {
+    msg.style.color = '#dc2626';
+    msg.textContent = data.error || 'Update failed';
+  }
+});
+
+// Shop Search Directory & Products
+let allShops = [];
+let selectedShop = null;
+let currentShopProducts = [];
+
+async function loadShopDirectory() {
+  const res = await fetch('/api/directory/shopkeeper', { cache: 'no-store' });
+  if (!res.ok) return;
+  allShops = await res.json();
+  document.getElementById('shop-names-list').innerHTML = allShops
+    .map(s => `<option value="${s.full_name}"></option>`).join('');
+}
+
+async function onShopSearch() {
+  const query = document.getElementById('shop-search').value.trim().toLowerCase();
+  const detailsBox = document.getElementById('shop-details-box');
+  const prodBox = document.getElementById('shop-products-box');
+  const orderActionBox = document.getElementById('order-action-box');
+  document.getElementById('order-msg').textContent = '';
+
+  if (!query) {
+    detailsBox.innerHTML = '';
+    prodBox.innerHTML = '';
+    orderActionBox.classList.add('hidden');
+    selectedShop = null;
+    currentShopProducts = [];
+    return;
+  }
+
+  const matched = allShops.find(s =>
+    s.full_name.toLowerCase().includes(query) || s.username.toLowerCase() === query
+  );
+
+  if (!matched) {
+    detailsBox.innerHTML = '<p style="color:#dc2626;">Shop not found.</p>';
+    prodBox.innerHTML = '';
+    orderActionBox.classList.add('hidden');
+    selectedShop = null;
+    currentShopProducts = [];
+    return;
+  }
+
+  selectedShop = matched;
+  detailsBox.innerHTML = `
+    <div class="info-box">
+      <strong>Shop Name:</strong> ${matched.full_name}<br>
+      <strong>QR Code:</strong> ${matched.qr_code}
+    </div>
+  `;
+
+  const res = await fetch(`/api/products/by-owner/${matched.username}`, { cache: 'no-store' });
+  currentShopProducts = await res.json();
+
+  if (currentShopProducts.length === 0) {
+    prodBox.innerHTML = '<p>No items added by this shop yet.</p>';
+    orderActionBox.classList.add('hidden');
+    return;
+  }
+
+  prodBox.innerHTML = `
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Item</th><th>Unit</th><th>Status</th><th>Qty</th></tr>
+      </thead>
+      <tbody>
+        ${currentShopProducts.map(p => `
           <tr>
-            <td><code>${p.item_code || '-'}</code></td>
+            <td>${p.item_code || ''}</td>
             <td>${p.name}</td>
             <td>${p.unit}</td>
-            <td><span class="badge ${cls}">${p.stock_status}</span></td>
-            <td style="min-width: 155px;">
-              <select id="qty-${p.id}" style="width: 100%; max-width: 165px; margin: 0; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text);" ${p.stock_status==='Out of Stock'?'disabled':''}>
-                ${buildQtyOptions(p.unit)}
-              </select>
+            <td>${p.stock_status}</td>
+            <td>
+              <input type="number" min="0" step="1" value="0" id="qty-${p.id}" style="width:70px; padding:4px;" ${p.stock_status === 'Out of Stock' ? 'disabled' : ''}>
             </td>
           </tr>
-        `;
-      }).join('');
-    }
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+  orderActionBox.classList.remove('hidden');
+}
 
-    async function placeOrder() {
-      const customer_address = document.getElementById('cAddress').value.trim();
-      const items = [];
-      for (const p of CATALOG) {
-        const sel = document.getElementById(`qty-${p.id}`);
-        if (!sel) continue;
-        const qty = parseFloat(sel.value || '0');
-        const unit_label = sel.options[sel.selectedIndex]?.dataset?.label || `${qty}`;
-        if (qty > 0) items.push({ id: p.id, qty, unit_label });
-      }
-      if (!items.length) return alert('At least 1 item quantity / unit select cheyandi.');
-      const res = await fetch('/api/orders/customer', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          customer_name: CURRENT_USER.full_name,
-          customer_phone: CURRENT_USER.phone,
-          customer_address,
-          items
-        })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        document.getElementById('orderMsg').textContent = `✅ Order Placed! Tracking Code: ${data.tracking_code}`;
-        document.getElementById('trackInput').value = data.tracking_code;
-        loadCatalog();
-        loadMyOrders();
-      } else {
-        alert(data.error || 'Order failed');
-      }
-    }
+async function placeCustomerOrder() {
+  const msg = document.getElementById('order-msg');
+  if (!selectedShop) return;
 
-    async function loadMyOrders() {
-      const res = await fetch('/api/customer/my-orders');
-      if (!res.ok) return;
-      const rows = await res.json();
-      document.getElementById('myOrdersTable').innerHTML = rows.map(o => `
-        <tr>
-          <td><code>${o.tracking_code}</code></td>
-          <td>${(o.items || []).map(i => `${i.item_code || ''} ${i.name} (${i.unit_label || 'x' + i.qty})`).join(', ')}</td>
-          <td>${o.customer_address || '-'}</td>
-          <td><span class="badge badge-in">${o.status}</span></td>
-        </tr>
-      `).join('');
-    }
+  const items = currentShopProducts
+    .map(p => {
+      const input = document.getElementById(`qty-${p.id}`);
+      const qty = input ? parseFloat(input.value || 0) : 0;
+      return qty > 0 ? { id: p.id, qty, unit_label: `${qty} × ${p.unit}` } : null;
+    })
+    .filter(Boolean);
 
-    async function trackOrder() {
-      const code = document.getElementById('trackInput').value.trim();
-      if (!code) return alert('Tracking code enter cheyandi');
-      const res = await fetch(`/api/track/customer/${code}`);
-      if (!res.ok) return alert('Order not found!');
-      const d = await res.json();
-      document.getElementById('trackResult').style.display = 'block';
-      document.getElementById('tCode').textContent = d.tracking_code;
-      document.getElementById('tStatus').textContent = d.status;
-      document.getElementById('tAddress').textContent = d.customer_address || 'Not provided';
-      const idx = STEPS.indexOf(d.status);
-      document.getElementById('trackSteps').innerHTML = STEPS.map((s, i) => `
-        <div class="track-step">
-          <div class="track-dot ${i <= idx ? 'done' : ''}">${i <= idx ? '✓' : i + 1}</div>
-          <div>${s}</div>
-        </div>
-      `).join('');
-    }
+  if (items.length === 0) {
+    msg.style.color = '#dc2626';
+    msg.textContent = 'Please enter quantity for at least 1 item.';
+    return;
+  }
 
-    (async () => {
-      const res = await fetch('/api/me');
-      const data = await res.json();
-      if (data.user && data.user.role === 'customer') {
-        CURRENT_USER = data.user;
-        showDashboard();
-      }
-    })();
-  </script>
+  const res = await fetch('/api/orders/customer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      shop_code: selectedShop.qr_code,
+      items
+    })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    msg.style.color = '#16a34a';
+    msg.textContent = `Order placed! Tracking Code: ${data.tracking_code}`;
+    currentShopProducts.forEach(p => {
+      const input = document.getElementById(`qty-${p.id}`);
+      if (input) input.value = '0';
+    });
+    await loadMyOrders();
+  } else {
+    msg.style.color = '#dc2626';
+    msg.textContent = data.error || 'Order failed';
+  }
+}
+
+async function loadMyOrders() {
+  const res = await fetch('/api/customer/my-orders', { cache: 'no-store' });
+  if (!res.ok) return;
+  const rows = await res.json();
+  document.getElementById('my-orders-tbody').innerHTML = rows.map(o => `
+    <tr>
+      <td>${o.tracking_code}</td>
+      <td>${(o.items || []).map(i => `${i.name} (${i.unit_label})`).join(', ')}</td>
+      <td>${o.status}</td>
+      <td>${o.created_at}</td>
+    </tr>
+  `).join('');
+}
+
+checkAuth();
+</script>
 </body>
 </html>
+ 
