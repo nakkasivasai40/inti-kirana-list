@@ -3,232 +3,319 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shopkeeper Portal — Inti Kirana List</title>
-  <link rel="manifest" href="/manifest.json">
-  <link rel="stylesheet" href="/static/styles.css">
+  <title>Shopkeeper Portal - Inti Kirana List</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; }
+    header { background: #16a34a; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+    header img { height: 32px; border-radius: 6px; background: #fff; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-primary { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #374151; color: #fff; }
+    .container { max-width: 960px; margin: 20px auto; padding: 0 14px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .hidden { display: none; }
+    input, select { width: 100%; padding: 9px; margin: 6px 0; border: 1px solid #d1d5db; border-radius: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+    th { background: #f9fafb; }
+    .profile-flex { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+    .qr-box { text-align: center; }
+    .qr-box img { width: 130px; height: 130px; border: 1px solid #d1d5db; border-radius: 8px; }
+    .msg { font-size: 13px; margin-top: 6px; font-weight: bold; }
+  </style>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="brand" style="display:flex; align-items:center; gap:8px;">
-      <img src="/static/logo.png" alt="Logo" style="height:28px; width:28px; object-fit:contain; border-radius:6px;">
-      <span>Shopkeeper Portal</span>
-    </div>
-    <div class="nav-controls">
-      <button id="netToggleBtn" class="btn btn-outline btn-sm" onclick="toggleNetMode()">🟢 Online</button>
-      <button id="themeToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTheme()">🌙 Dark</button>
-      <a href="/" class="btn btn-outline btn-sm">Home</a>
-      <button id="logoutBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="logout()">Logout</button>
-    </div>
-  </nav>
 
-  <!-- Shopkeeper Login with Logo -->
-  <div id="authSection" class="center-screen">
-    <div class="card login-card" style="text-align:center;">
-      <img src="/static/logo.png" alt="Inti Kirana List Logo" style="width:110px; height:110px; object-fit:contain; margin:0 auto 10px auto; display:block;">
-      <h2>Shopkeeper Login</h2>
-      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:10px;">
-        
-      </p>
-      <input type="text" id="loginUser" placeholder="Username">
-      <input type="password" id="loginPass" placeholder="Password">
-      <button class="btn" style="width:100%;" onclick="shopLogin()">Login</button>
-      <p id="authMsg" style="color:var(--out-stock); margin-top:8px; font-size:0.85rem;"></p>
-    </div>
+<header>
+  <h2><img src="/api/logo" alt="Logo"> Inti Kirana - Shopkeeper</h2>
+  <button id="logout-btn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+  <!-- Login Section -->
+  <div id="login-section" class="card" style="max-width: 400px; margin: 40px auto;">
+    <h3 style="margin-top:0;">Shopkeeper Login</h3>
+    <form id="login-form">
+      <input type="text" id="login-username" placeholder="Username" required>
+      <input type="password" id="login-password" placeholder="Password" required>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Login</button>
+      <p id="login-msg" class="msg" style="color:red;"></p>
+    </form>
   </div>
 
-  <!-- Dashboard -->
-  <div id="dashSection" class="container" style="display:none;">
+  <!-- Dashboard Section -->
+  <div id="dashboard-section" class="hidden">
+
+    <!-- Profile & QR Section -->
     <div class="card">
-      <h3>➕ Add New Item (Auto-syncs to Customer Side)</h3>
-      <div class="row" style="flex-wrap:wrap; gap:8px;">
-        <input type="text" id="newCode" placeholder="Item Code (e.g. SKU-006)" style="flex:1; min-width:130px;">
-        <input type="text" id="newName" placeholder="Item Name (e.g. Coffee)" style="flex:2; min-width:160px;">
-        <input type="text" id="newUnit" placeholder="Unit (e.g. 1 kg, 500 g, 1 L)" style="flex:1; min-width:140px;">
-        <input type="number" step="0.01" id="newPrice" placeholder="Retail Price ₹" style="flex:1; min-width:120px;">
-        <input type="number" step="0.01" id="newWholesale" placeholder="Wholesale ₹" style="flex:1; min-width:120px;">
-        <select id="newStock" style="flex:1; min-width:130px;">
+      <h3 style="margin-top:0;">My Profile & QR Code</h3>
+      <div class="profile-flex">
+        <div class="qr-box">
+          <img id="profile-qr-img" src="" alt="QR Code">
+          <p id="profile-qr-text" style="font-size:12px; font-weight:bold; margin:6px 0 0;"></p>
+        </div>
+        <form id="profile-form" style="flex:1; min-width:220px;">
+          <input type="text" id="prof-name" placeholder="Shop Name" required>
+          <input type="text" id="prof-phone" placeholder="Phone Number">
+          <input type="text" id="prof-address" placeholder="Shop Address">
+          <input type="password" id="prof-password" placeholder="New Password (Optional)">
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Save Profile</button>
+          <p id="prof-msg" class="msg"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Products Management -->
+    <div class="card">
+      <h3 style="margin-top:0;">Manage Products</h3>
+      <form id="product-form" class="grid">
+        <input type="text" id="prod-code" placeholder="Item Code (e.g. SKU-010)">
+        <input type="text" id="prod-name" placeholder="Product Name" required>
+        <input type="text" id="prod-unit" placeholder="Unit (e.g. 1 kg)" required>
+        <input type="number" step="0.01" id="prod-price" placeholder="Retail Price" required>
+        <input type="number" step="0.01" id="prod-wprice" placeholder="Wholesale Price">
+        <select id="prod-status">
           <option value="In Stock">In Stock</option>
           <option value="Low Stock">Low Stock</option>
           <option value="Out of Stock">Out of Stock</option>
         </select>
-        <button class="btn btn-success" onclick="addProduct()">Add Item</button>
-      </div>
-      <p id="addMsg" style="margin-top:8px; font-size:0.85rem; color:var(--in-stock); font-weight:600;"></p>
-    </div>
-
-    <div class="card">
-      <h3>📦 Manage Products (Edit Code, Name, Unit, Price, Toggle &amp; Delete)</h3>
-      <div class="table-wrap">
+        <button type="submit" class="btn btn-primary">Add Product</button>
+      </form>
+      <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr>
-              <th style="min-width:110px;">Item Code</th>
-              <th style="min-width:160px;">Item Name</th>
-              <th style="min-width:100px;">Unit / Qty</th>
-              <th style="min-width:95px;">Retail ₹</th>
-              <th style="min-width:95px;">Wholesale ₹</th>
-              <th style="min-width:135px;">Stock Toggle</th>
-              <th style="min-width:140px;">Actions</th>
-            </tr>
+            <tr><th>Code</th><th>Name</th><th>Unit</th><th>Price</th><th>Status</th><th>Action</th></tr>
           </thead>
-          <tbody id="prodTable"></tbody>
+          <tbody id="products-tbody"></tbody>
         </table>
       </div>
     </div>
 
+    <!-- Customer Orders -->
     <div class="card">
-      <h3>🧾 Customer Orders</h3>
-      <div class="table-wrap">
+      <h3 style="margin-top:0;">Customer Orders</h3>
+      <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr>
-              <th>Order Code</th>
-              <th>Customer</th>
-              <th>Address</th>
-              <th>Items</th>
-              <th>Total ₹</th>
-              <th>Status</th>
-            </tr>
+            <tr><th>Tracking</th><th>Customer</th><th>Phone</th><th>Total</th><th>Status</th><th>Update</th></tr>
           </thead>
-          <tbody id="ordersTable"></tbody>
+          <tbody id="orders-tbody"></tbody>
         </table>
       </div>
     </div>
+
+    <!-- Khata (Credit Ledger) -->
+    <div class="card">
+      <h3 style="margin-top:0;">Khata (Credit Ledger)</h3>
+      <form id="khata-form" class="grid">
+        <input type="text" id="khata-name" placeholder="Customer Name" required>
+        <input type="text" id="khata-phone" placeholder="Phone">
+        <select id="khata-type">
+          <option value="credit">Credit (Given)</option>
+          <option value="payment">Payment (Received)</option>
+        </select>
+        <input type="number" step="0.01" id="khata-amount" placeholder="Amount" required>
+        <input type="text" id="khata-note" placeholder="Note">
+        <button type="submit" class="btn btn-secondary">Save Entry</button>
+      </form>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Party</th><th>Type</th><th>Amount</th><th>Note</th><th>Date</th></tr>
+          </thead>
+          <tbody id="khata-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
+</div>
 
-  <script src="/static/app.js"></script>
-  <script>
-    async function shopLogin() {
-      const username = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const res = await fetch('/api/login', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ username, password, role: 'shopkeeper' })
-      });
-      const data = await res.json();
-      if (!res.ok) { document.getElementById('authMsg').textContent = data.error || 'Login failed'; return; }
-      showDashboard();
-    }
+<script>
+async function checkAuth() {
+  const res = await fetch('/api/me');
+  const data = await res.json();
+  if (data.user && data.user.role === 'shopkeeper') {
+    showDashboard();
+  }
+}
 
-    function showDashboard() {
-      document.getElementById('authSection').style.display = 'none';
-      document.getElementById('dashSection').style.display = 'block';
-      document.getElementById('logoutBtn').style.display = 'inline-flex';
-      loadProducts();
-      loadOrders();
-    }
+function showDashboard() {
+  document.getElementById('login-section').classList.add('hidden');
+  document.getElementById('dashboard-section').classList.remove('hidden');
+  document.getElementById('logout-btn').classList.remove('hidden');
+  loadProfile();
+  loadProducts();
+  loadOrders();
+  loadKhata();
+}
 
-    async function loadProducts() {
-      const res = await fetch('/api/products');
-      if (!res.ok) return;
-      const products = await res.json();
-      document.getElementById('prodTable').innerHTML = products.map(p => `
-        <tr>
-          <td><input type="text" id="code-${p.id}" value="${p.item_code || ''}" style="margin:0; padding:5px;"></td>
-          <td><input type="text" id="name-${p.id}" value="${p.name}" style="margin:0; padding:5px;"></td>
-          <td><input type="text" id="unit-${p.id}" value="${p.unit || ''}" style="margin:0; padding:5px;"></td>
-          <td><input type="number" step="0.01" id="price-${p.id}" value="${p.price}" style="margin:0; padding:5px;"></td>
-          <td><input type="number" step="0.01" id="wprice-${p.id}" value="${p.wholesale_price || 0}" style="margin:0; padding:5px;"></td>
-          <td>
-            <select id="stock-${p.id}" style="margin:0; padding:5px;">
-              <option value="In Stock" ${p.stock_status === 'In Stock' ? 'selected' : ''}>🟢 In Stock</option>
-              <option value="Low Stock" ${p.stock_status === 'Low Stock' ? 'selected' : ''}>🟡 Low Stock</option>
-              <option value="Out of Stock" ${p.stock_status === 'Out of Stock' ? 'selected' : ''}>🔴 Out of Stock</option>
-            </select>
-          </td>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-sm" onclick="saveProduct(${p.id})">Save</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
-          </td>
-        </tr>
-      `).join('');
-    }
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: document.getElementById('login-username').value.trim(),
+      password: document.getElementById('login-password').value,
+      role: 'shopkeeper'
+    })
+  });
+  const data = await res.json();
+  if (res.ok) {
+    showDashboard();
+  } else {
+    document.getElementById('login-msg').textContent = data.error || 'Login failed';
+  }
+});
 
-    async function addProduct() {
-      const body = {
-        item_code: document.getElementById('newCode').value.trim(),
-        name: document.getElementById('newName').value.trim(),
-        unit: document.getElementById('newUnit').value.trim() || '1 kg',
-        price: parseFloat(document.getElementById('newPrice').value || '0'),
-        wholesale_price: parseFloat(document.getElementById('newWholesale').value || '0'),
-        stock_status: document.getElementById('newStock').value
-      };
-      if (!body.name || body.price <= 0) return alert('Valid Item Name mariyu Retail Price enter cheyandi.');
-      const res = await fetch('/api/products', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error || 'Failed to add item');
-      document.getElementById('addMsg').textContent = `✅ Added ${data.item_code} — ${body.name}`;
-      document.getElementById('newCode').value = '';
-      document.getElementById('newName').value = '';
-      document.getElementById('newUnit').value = '';
-      document.getElementById('newPrice').value = '';
-      document.getElementById('newWholesale').value = '';
-      loadProducts();
-    }
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  location.reload();
+}
 
-    async function saveProduct(id) {
-      const body = {
-        item_code: document.getElementById(`code-${id}`).value.trim(),
-        name: document.getElementById(`name-${id}`).value.trim(),
-        unit: document.getElementById(`unit-${id}`).value.trim(),
-        price: parseFloat(document.getElementById(`price-${id}`).value || '0'),
-        wholesale_price: parseFloat(document.getElementById(`wprice-${id}`).value || '0'),
-        stock_status: document.getElementById(`stock-${id}`).value
-      };
-      const res = await fetch(`/api/products/${id}`, {
-        method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (!res.ok) return alert(data.error || 'Update failed');
-      alert('✅ Item updated! Customer side kuda ventane maruthundi.');
-      loadProducts();
-    }
+async function loadProfile() {
+  const res = await fetch('/api/profile');
+  if (!res.ok) return;
+  const user = await res.json();
+  document.getElementById('prof-name').value = user.full_name || '';
+  document.getElementById('prof-phone').value = user.phone || '';
+  document.getElementById('prof-address').value = user.address || '';
+  document.getElementById('profile-qr-text').textContent = user.qr_code || '';
+  document.getElementById('profile-qr-img').src = `/api/qr/${user.qr_code}`;
+}
 
-    async function deleteProduct(id) {
-      if (!confirm('Ee item ni delete cheyala?')) return;
-      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
-      if (res.ok) loadProducts();
-    }
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name: document.getElementById('prof-name').value.trim(),
+      phone: document.getElementById('prof-phone').value.trim(),
+      address: document.getElementById('prof-address').value.trim(),
+      new_password: document.getElementById('prof-password').value.trim()
+    })
+  });
+  const data = await res.json();
+  const msg = document.getElementById('prof-msg');
+  if (res.ok) {
+    msg.style.color = 'green';
+    msg.textContent = 'Profile updated successfully!';
+    document.getElementById('prof-password').value = '';
+  } else {
+    msg.style.color = 'red';
+    msg.textContent = data.error || 'Update failed';
+  }
+});
 
-    async function loadOrders() {
-      const res = await fetch('/api/orders/customer');
-      if (!res.ok) return;
-      const rows = await res.json();
-      document.getElementById('ordersTable').innerHTML = rows.map(o => {
-        const items = JSON.parse(o.items_json || '[]');
-        return `
-          <tr>
-            <td><code>${o.tracking_code}</code></td>
-            <td>${o.customer_name}<br><small>${o.customer_phone || ''}</small></td>
-            <td>${o.customer_address || '-'}</td>
-            <td>${items.map(i => `${i.name} (${i.unit_label || 'x' + i.qty})`).join(', ')}</td>
-            <td><b>₹${o.total_amount}</b></td>
-            <td>
-              <select onchange="updateStatus('${o.tracking_code}', this.value)" style="margin:0; padding:4px;">
-                ${['Pending','Accepted','Packed','Out for Delivery','Delivered'].map(s =>
-                  `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`
-                ).join('')}
-              </select>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
+async function loadProducts() {
+  const res = await fetch('/api/products');
+  const rows = await res.json();
+  const tbody = document.getElementById('products-tbody');
+  tbody.innerHTML = rows.map(p => `
+    <tr>
+      <td>${p.item_code || ''}</td>
+      <td>${p.name}</td>
+      <td>${p.unit}</td>
+      <td>₹${p.price}</td>
+      <td>${p.stock_status}</td>
+      <td><button class="btn btn-danger" style="padding:4px 8px;font-size:12px;" onclick="deleteProduct(${p.id})">Delete</button></td>
+    </tr>
+  `).join('');
+}
 
-    async function updateStatus(tracking_code, status) {
-      await fetch('/api/order/update-status', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ type: 'customer', tracking_code, status })
-      });
-    }
+document.getElementById('product-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await fetch('/api/products', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      item_code: document.getElementById('prod-code').value.trim(),
+      name: document.getElementById('prod-name').value.trim(),
+      unit: document.getElementById('prod-unit').value.trim(),
+      price: document.getElementById('prod-price').value,
+      wholesale_price: document.getElementById('prod-wprice').value || 0,
+      stock_status: document.getElementById('prod-status').value
+    })
+  });
+  e.target.reset();
+  loadProducts();
+});
 
-    (async () => {
-      const res = await fetch('/api/me');
-      const data = await res.json();
-      if (data.user && data.user.role === 'shopkeeper') showDashboard();
-    })();
-  </script>
+async function deleteProduct(id) {
+  await fetch(`/api/products/${id}`, { method: 'DELETE' });
+  loadProducts();
+}
+
+async function loadOrders() {
+  const res = await fetch('/api/orders/customer');
+  if (!res.ok) return;
+  const rows = await res.json();
+  document.getElementById('orders-tbody').innerHTML = rows.map(o => `
+    <tr>
+      <td>${o.tracking_code}</td>
+      <td>${o.customer_name}</td>
+      <td>${o.customer_phone || ''}</td>
+      <td>₹${o.total_amount}</td>
+      <td>${o.status}</td>
+      <td>
+        <select onchange="updateOrderStatus('${o.tracking_code}', this.value)">
+          <option ${o.status==='Pending'?'selected':''}>Pending</option>
+          <option ${o.status==='Packed'?'selected':''}>Packed</option>
+          <option ${o.status==='Delivered'?'selected':''}>Delivered</option>
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function updateOrderStatus(code, status) {
+  await fetch('/api/order/update-status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'customer', tracking_code: code, status })
+  });
+  loadOrders();
+}
+
+async function loadKhata() {
+  const res = await fetch('/api/khata');
+  if (!res.ok) return;
+  const rows = await res.json();
+  document.getElementById('khata-tbody').innerHTML = rows.map(k => `
+    <tr>
+      <td>${k.party_name}</td>
+      <td>${k.entry_type}</td>
+      <td>₹${k.amount}</td>
+      <td>${k.note || ''}</td>
+      <td>${k.created_at}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('khata-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await fetch('/api/khata', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      party_name: document.getElementById('khata-name').value.trim(),
+      party_phone: document.getElementById('khata-phone').value.trim(),
+      entry_type: document.getElementById('khata-type').value,
+      amount: document.getElementById('khata-amount').value,
+      note: document.getElementById('khata-note').value.trim()
+    })
+  });
+  e.target.reset();
+  loadKhata();
+});
+
+checkAuth();
+</script>
 </body>
 </html>
