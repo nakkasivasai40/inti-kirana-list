@@ -39,7 +39,7 @@ def init_db():
     if 'address' not in user_cols:
         c.execute("ALTER TABLE users ADD COLUMN address TEXT DEFAULT ''")
 
-    # Products table with item_code + 3-state stock toggle
+    # Products table with item_code, owner_username + 3-state stock toggle
     c.execute('''CREATE TABLE IF NOT EXISTS products (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         item_code TEXT UNIQUE,
@@ -49,16 +49,23 @@ def init_db():
         price REAL NOT NULL,
         wholesale_price REAL DEFAULT 0,
         stock_status TEXT DEFAULT 'In Stock' CHECK(stock_status IN ('In Stock', 'Low Stock', 'Out of Stock')),
+        owner_username TEXT DEFAULT 'shop1',
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )''')
 
     prod_cols = [r[1] for r in c.execute('PRAGMA table_info(products)').fetchall()]
     if 'item_code' not in prod_cols:
         c.execute("ALTER TABLE products ADD COLUMN item_code TEXT")
+    if 'owner_username' not in prod_cols:
+        c.execute("ALTER TABLE products ADD COLUMN owner_username TEXT DEFAULT 'shop1'")
 
     missing_codes = c.execute("SELECT id FROM products WHERE item_code IS NULL OR item_code = ''").fetchall()
     for row in missing_codes:
         c.execute("UPDATE products SET item_code = ? WHERE id = ?", (f"SKU-{row['id']:03d}", row['id']))
+
+    missing_owners = c.execute("SELECT id FROM products WHERE owner_username IS NULL OR owner_username = ''").fetchall()
+    for row in missing_owners:
+        c.execute("UPDATE products SET owner_username = 'shop1' WHERE id = ?", (row['id'],))
 
     # Customer -> Shopkeeper orders
     c.execute('''CREATE TABLE IF NOT EXISTS orders (
@@ -113,7 +120,6 @@ def init_db():
 
     existing_admin = c.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
     if existing_admin:
-        # Render Environment Variables lo update chesina username/password ni sync chestundi
         c.execute(
             'UPDATE users SET username = ?, password_hash = ? WHERE id = ?',
             (admin_username, generate_password_hash(admin_password), existing_admin['id'])
@@ -142,14 +148,14 @@ def init_db():
     prod_count = c.execute('SELECT COUNT(*) FROM products').fetchone()[0]
     if prod_count == 0:
         sample_products = [
-            ('SKU-001', 'Sona Masoori Rice', 'Grains', '25 kg bag', 1350.0, 1220.0, 'In Stock'),
-            ('SKU-002', 'Toor Dal (Kandi Pappu)', 'Pulses', '1 kg', 165.0, 148.0, 'In Stock'),
-            ('SKU-003', 'Sunflower Oil', 'Oils', '1 L pouch', 132.0, 118.0, 'Low Stock'),
-            ('SKU-004', 'Sugar (Panchadara)', 'Essentials', '1 kg', 44.0, 40.0, 'In Stock'),
-            ('SKU-005', 'Red Chilli Powder', 'Spices', '500 g', 180.0, 155.0, 'Out of Stock'),
+            ('SKU-001', 'Sona Masoori Rice', 'Grains', '25 kg bag', 1350.0, 1220.0, 'In Stock', 'shop1'),
+            ('SKU-002', 'Toor Dal (Kandi Pappu)', 'Pulses', '1 kg', 165.0, 148.0, 'In Stock', 'shop1'),
+            ('SKU-003', 'Sunflower Oil', 'Oils', '1 L pouch', 132.0, 118.0, 'Low Stock', 'shop1'),
+            ('SKU-004', 'Sugar (Panchadara)', 'Essentials', '1 kg', 44.0, 40.0, 'In Stock', 'dealer1'),
+            ('SKU-005', 'Red Chilli Powder', 'Spices', '500 g', 180.0, 155.0, 'Out of Stock', 'dealer1'),
         ]
         c.executemany(
-            'INSERT INTO products (item_code, name, category, unit, price, wholesale_price, stock_status) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO products (item_code, name, category, unit, price, wholesale_price, stock_status, owner_username) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
             sample_products
         )
 
@@ -287,7 +293,7 @@ def api_logout():
 def api_me():
     return jsonify({'user': session.get('user')})
 
-# ---------------- Profile API (Shopkeeper, Dealer, Customer, Admin) ----------------
+# ---------------- Profile API ----------------
 @app.route('/api/profile', methods=['GET', 'PUT'])
 @role_required('shopkeeper', 'dealer', 'customer', 'admin')
 def user_profile():
@@ -333,6 +339,19 @@ def user_profile():
 
     session['user'] = dict(updated)
     return jsonify({'message': 'Profile updated successfully', 'user': dict(updated)})
+
+# ---------------- Directory API (Only Shop Names or Dealer Names) ----------------
+@app.route('/api/directory/<role>', methods=['GET'])
+def get_directory_names(role):
+    if role not in ('shopkeeper', 'dealer'):
+        return jsonify([])
+    conn = get_db()
+    rows = conn.execute(
+        'SELECT username, full_name, qr_code FROM users WHERE role = ? ORDER BY full_name ASC',
+        (role,)
+    ).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
 
 # ---------------- Admin User Management ----------------
 @app.route('/api/admin/users', methods=['GET'])
@@ -404,17 +423,40 @@ def verify_qr_code():
         return jsonify({'error': 'QR Code not recognized'}), 404
     return jsonify({'valid': True, 'user': dict(user)})
 
-# ---------------- Products: List, Add, Full Edit & Delete ----------------
+# ---------------- Products: List, By-Owner, Add, Edit & Delete ----------------
 @app.route('/api/products', methods=['GET'])
 def list_products():
     conn = get_db()
     user = session.get('user')
     if not user or user.get('role') == 'customer':
         rows = conn.execute(
-            'SELECT id, item_code, name, category, unit, stock_status, updated_at FROM products ORDER BY id DESC'
+            'SELECT id, item_code, name, category, unit, stock_status, owner_username, updated_at FROM products ORDER BY id DESC'
+        ).fetchall()
+    elif user.get('role') == 'admin':
+        rows = conn.execute('SELECT * FROM products ORDER BY id DESC').fetchall()
+    else:
+        # Shopkeeper or Dealer sees their own products
+        rows = conn.execute(
+            'SELECT * FROM products WHERE owner_username = ? ORDER BY id DESC',
+            (user['username'],)
+        ).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+@app.route('/api/products/by-owner/<owner_username>', methods=['GET'])
+def products_by_owner(owner_username):
+    conn = get_db()
+    user = session.get('user')
+    if not user or user.get('role') == 'customer':
+        rows = conn.execute(
+            'SELECT id, item_code, name, category, unit, stock_status, owner_username FROM products WHERE owner_username = ? ORDER BY id DESC',
+            (owner_username.strip(),)
         ).fetchall()
     else:
-        rows = conn.execute('SELECT * FROM products ORDER BY id DESC').fetchall()
+        rows = conn.execute(
+            'SELECT * FROM products WHERE owner_username = ? ORDER BY id DESC',
+            (owner_username.strip(),)
+        ).fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
 
@@ -429,6 +471,8 @@ def add_product():
     price = float(data.get('price') or 0)
     wholesale_price = float(data.get('wholesale_price') or 0)
     stock_status = data.get('stock_status', 'In Stock')
+    owner_username = session['user']['username']
+
     if stock_status not in ('In Stock', 'Low Stock', 'Out of Stock'):
         stock_status = 'In Stock'
     if not name or price <= 0:
@@ -439,8 +483,9 @@ def add_product():
     conn = get_db()
     try:
         conn.execute(
-            'INSERT INTO products (item_code, name, category, unit, price, wholesale_price, stock_status) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            (item_code, name, category, unit, price, wholesale_price, stock_status)
+            '''INSERT INTO products (item_code, name, category, unit, price, wholesale_price, stock_status, owner_username)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
+            (item_code, name, category, unit, price, wholesale_price, stock_status, owner_username)
         )
         conn.commit()
     except sqlite3.IntegrityError:
