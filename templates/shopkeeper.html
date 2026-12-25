@@ -6,10 +6,11 @@
   <title>Shopkeeper Portal - Inti Kirana List</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #1f2937; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; transition: background 0.2s, color 0.2s; }
     header { background: #16a34a; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
     header h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; }
     header img { height: 32px; border-radius: 6px; background: #fff; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
     .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
     .btn-primary { background: #16a34a; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
@@ -17,22 +18,32 @@
     .container { max-width: 960px; margin: 20px auto; padding: 0 14px; }
     .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     .hidden { display: none; }
-    input, select { width: 100%; padding: 9px; margin: 6px 0; border: 1px solid #d1d5db; border-radius: 6px; }
+    input, select { width: 100%; padding: 9px; margin: 6px 0; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #1f2937; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
     th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
     th { background: #f9fafb; }
     .profile-flex { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
     .qr-box { text-align: center; }
-    .qr-box img { width: 130px; height: 130px; border: 1px solid #d1d5db; border-radius: 8px; }
+    .qr-box img { width: 130px; height: 130px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
     .msg { font-size: 13px; margin-top: 6px; font-weight: bold; }
+
+    /* Dark Mode Styles */
+    body.dark-mode { background: #111827; color: #f3f4f6; }
+    body.dark-mode .card { background: #1f2937; color: #f3f4f6; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+    body.dark-mode input, body.dark-mode select { background: #374151; color: #f9fafb; border-color: #4b5563; }
+    body.dark-mode th { background: #374151; color: #f9fafb; }
+    body.dark-mode th, body.dark-mode td { border-color: #4b5563; }
   </style>
 </head>
 <body>
 
 <header>
   <h2><img src="/api/logo" alt="Logo"> Inti Kirana - Shopkeeper</h2>
-  <button id="logout-btn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+  <div class="header-actions">
+    <button id="theme-toggle" class="btn btn-secondary" onclick="toggleTheme()">🌙 Dark</button>
+    <button id="logout-btn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+  </div>
 </header>
 
 <div class="container">
@@ -136,6 +147,27 @@
 </div>
 
 <script>
+// Theme (Dark / Light) Persistence
+function applyTheme(theme) {
+  const btn = document.getElementById('theme-toggle');
+  if (theme === 'dark') {
+    document.body.classList.add('dark-mode');
+    if (btn) btn.textContent = '☀️ Light';
+  } else {
+    document.body.classList.remove('dark-mode');
+    if (btn) btn.textContent = '🌙 Dark';
+  }
+}
+
+function toggleTheme() {
+  const isDark = document.body.classList.contains('dark-mode');
+  const nextTheme = isDark ? 'light' : 'dark';
+  localStorage.setItem('inti-kirana-theme', nextTheme);
+  applyTheme(nextTheme);
+}
+
+applyTheme(localStorage.getItem('inti-kirana-theme') || 'light');
+
 async function checkAuth() {
   const res = await fetch('/api/me');
   const data = await res.json();
@@ -204,11 +236,12 @@ document.getElementById('profile-form').addEventListener('submit', async (e) => 
   const data = await res.json();
   const msg = document.getElementById('prof-msg');
   if (res.ok) {
-    msg.style.color = 'green';
+    msg.style.color = '#16a34a';
     msg.textContent = 'Profile updated successfully!';
     document.getElementById('prof-password').value = '';
+    loadProfile();
   } else {
-    msg.style.color = 'red';
+    msg.style.color = '#dc2626';
     msg.textContent = data.error || 'Update failed';
   }
 });
@@ -231,7 +264,7 @@ async function loadProducts() {
 
 document.getElementById('product-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  await fetch('/api/products', {
+  const res = await fetch('/api/products', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -243,13 +276,17 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
       stock_status: document.getElementById('prod-status').value
     })
   });
-  e.target.reset();
-  loadProducts();
+  if (res.ok) {
+    e.target.reset();
+    loadProducts();
+  }
 });
 
 async function deleteProduct(id) {
-  await fetch(`/api/products/${id}`, { method: 'DELETE' });
-  loadProducts();
+  const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+  if (res.ok) {
+    loadProducts();
+  }
 }
 
 async function loadOrders() {
@@ -275,12 +312,12 @@ async function loadOrders() {
 }
 
 async function updateOrderStatus(code, status) {
-  await fetch('/api/order/update-status', {
+  const res = await fetch('/api/order/update-status', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ type: 'customer', tracking_code: code, status })
   });
-  loadOrders();
+  if (res.ok) loadOrders();
 }
 
 async function loadKhata() {
@@ -300,7 +337,7 @@ async function loadKhata() {
 
 document.getElementById('khata-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  await fetch('/api/khata', {
+  const res = await fetch('/api/khata', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -311,8 +348,10 @@ document.getElementById('khata-form').addEventListener('submit', async (e) => {
       note: document.getElementById('khata-note').value.trim()
     })
   });
-  e.target.reset();
-  loadKhata();
+  if (res.ok) {
+    e.target.reset();
+    loadKhata();
+  }
 });
 
 checkAuth();
