@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inti Kirana List</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand" style="display:flex; align-items:center; gap:8px;">
+      <img src="/static/logo.png" alt="Logo" style="height:28px; width:28px; object-fit:contain; border-radius:6px;" onerror="this.style.display='none'">
+      <span>Inti Kirana List</span>
+    </div>
+    <div class="nav-controls">
+      <button id="netToggleBtn" class="btn btn-outline btn-sm" onclick="toggleNetMode()">🟢 Online</button>
+      <button id="themeToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTheme()">🌙 Dark</button>
+      <button id="installBtn" class="btn btn-sm" onclick="installApp()">📲 Install App</button>
+    </div>
+  </nav>
+
+  <div class="center-screen">
+    <div class="card login-card" style="text-align:center; max-width:420px; width:100%;">
+      <img src="/static/logo.png" alt="Inti Kirana List Logo" style="width:110px; height:110px; object-fit:contain; margin:0 auto 10px auto; display:block;">
+      <h1 onclick="handleSecretAdminClick()" style="margin-bottom:6px; cursor:pointer; user-select:none;">Inti Kirana List</h1>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:20px;">
+        Smart Kirana Shop Management with Online/Offline Support
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <a href="/customer" class="btn btn-success" style="width:100%; justify-content:center;">🛍️ Customer Portal</a>
+        <a href="/shopkeeper" class="btn" style="width:100%; justify-content:center;">🏪 Shopkeeper Portal</a>
+        <a href="/dealer" class="btn btn-outline" style="width:100%; justify-content:center;">🚚 Dealer Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+  let adminClickCount = 0;
+  let adminClickTimer = null;
+
+  function handleSecretAdminClick() {
+    adminClickCount++;
+    console.log("Admin clicks:", adminClickCount); // F12 Console lo count kanipisthundi
+    clearTimeout(adminClickTimer);
+    if (adminClickCount >= 5) {
+      adminClickCount = 0;
+      window.location.href = '/admin';
+      return;
+    }
+    adminClickTimer = setTimeout(() => {
+      adminClickCount = 0;
+    }, 3000);
+  }
+
+  </script>
+</body>
+</html>

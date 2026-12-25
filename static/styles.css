@@ -1,0 +1,99 @@
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --in-stock: #16a34a;
+  --low-stock: #d97706;
+  --out-stock: #dc2626;
+  --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+body.dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --border: #334155;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.25s, color 0.25s; }
+
+.navbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow); position: sticky; top: 0; z-index: 50;
+}
+.brand { font-size: 1.2rem; font-weight: 700; color: var(--primary); cursor: pointer; user-select: none; }
+.nav-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.container { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.card h2, .card h3 { margin-bottom: 12px; }
+
+.center-screen { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 70px); padding: 16px; }
+.login-card { width: 100%; max-width: 420px; text-align: center; }
+
+input, select, textarea {
+  width: 100%; padding: 10px 12px; margin: 6px 0 12px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--bg); color: var(--text); font-size: 0.95rem;
+}
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 140px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 15px; border: none; border-radius: 8px; cursor: pointer;
+  font-weight: 600; font-size: 0.9rem; background: var(--primary); color: #fff; text-decoration: none;
+}
+.btn:hover { background: var(--primary-hover); }
+.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+.btn-danger { background: var(--out-stock); }
+.btn-success { background: var(--in-stock); }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.tabs button { flex: 1; }
+
+.stock-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.stock-toggle button {
+  border: none; padding: 5px 9px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  background: transparent; color: var(--muted);
+}
+.stock-toggle button.active-in { background: var(--in-stock); color: #fff; }
+.stock-toggle button.active-low { background: var(--low-stock); color: #fff; }
+.stock-toggle button.active-out { background: var(--out-stock); color: #fff; }
+
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #fff; }
+.badge-in { background: var(--in-stock); }
+.badge-low { background: var(--low-stock); }
+.badge-out { background: var(--out-stock); }
+
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+.table-wrap { overflow-x: auto; }
+
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.role-card { text-align: center; padding: 24px 16px; }
+.role-card h3 { margin-bottom: 8px; }
+.role-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+
+.track-steps { display: flex; justify-content: space-between; margin-top: 16px; font-size: 0.78rem; text-align: center; }
+.track-step { flex: 1; }
+.track-dot {
+  width: 24px; height: 24px; line-height: 24px; border-radius: 50%; margin: 0 auto 5px;
+  background: var(--border); color: var(--muted); font-weight: 700;
+}
+.track-dot.done { background: var(--in-stock); color: #fff; }
+
+#installBtn { display: none; }

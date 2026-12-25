@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Inti Kirana List</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">🔒 Admin Control</div>
+    <div class="nav-controls">
+      <button id="netToggleBtn" class="btn btn-outline btn-sm" onclick="toggleNetMode()">🟢 Online</button>
+      <button id="themeToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTheme()">🌙 Dark</button>
+      <button id="installBtn" class="btn btn-sm" onclick="installApp()">📲 Install App</button>
+      <a href="/" class="btn btn-outline btn-sm">Home</a>
+      <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div id="loginSection" class="center-screen">
+    <div class="card login-card">
+      <img src="/static/logo.png" alt="Inti Kirana List Logo" style="width:110px; height:110px; object-fit:contain; margin:0 auto 10px auto; display:block;">
+      <h2>Admin Login</h2>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:10px;">
+      <input type="text" id="loginUser" placeholder="Admin Username">
+      <input type="password" id="loginPass" placeholder="Password">
+      <button class="btn" style="width:100%;" onclick="adminLogin()">Login to Admin</button>
+      <p id="loginMsg" style="color:var(--out-stock); margin-top:8px; font-size:0.85rem;"></p>
+    </div>
+  </div>
+
+  <div id="dashSection" class="container" style="display:none;">
+    <div class="card">
+      <h3>➕ Create Shopkeeper / Dealer Account (No Self-Registration)</h3>
+      <div class="row">
+        <input type="text" id="newName" placeholder="Full / Shop Name">
+        <input type="text" id="newPhone" placeholder="Phone Number">
+      </div>
+      <div class="row">
+        <input type="text" id="newAddress" placeholder="Shop / Godown Address (Street, Landmark, Area)">
+      </div>
+      <div class="row">
+        <input type="text" id="newUsername" placeholder="Username">
+        <input type="password" id="newPassword" placeholder="Password">
+        <select id="newRole">
+          <option value="shopkeeper">Shopkeeper</option>
+          <option value="dealer">Dealer</option>
+        </select>
+      </div>
+      <button class="btn" onclick="createUser()">Create Account &amp; Generate QR</button>
+    </div>
+
+    <div class="card">
+      <h3>➕ Add New Item with Item Code</h3>
+      <div class="row">
+        <input type="text" id="pCode" placeholder="Item Code (e.g. SKU-006)">
+        <input type="text" id="pName" placeholder="Item Name">
+        <input type="text" id="pUnit" placeholder="Unit (e.g. 1 kg)">
+      </div>
+      <div class="row">
+        <input type="number" id="pPrice" placeholder="Retail Price ₹">
+        <input type="number" id="pWholesale" placeholder="Wholesale Price ₹">
+        <button class="btn btn-success" style="flex:0 0 auto;" onclick="addProduct()">Add Item</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>👥 Managed Accounts, Addresses &amp; QR Codes</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Address</th><th>QR Code</th><th>QR Image</th></tr></thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📦 Product Item Codes, Price &amp; Stock Control (3-State Toggle)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item Code</th><th>Product</th><th>Retail ₹</th><th>Wholesale ₹</th><th>Stock Status Toggle</th><th>Save</th></tr></thead>
+          <tbody id="prodTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    async function adminLogin() {
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const res = await fetch('/api/login', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ username, password, role: 'admin' })
+      });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById('loginMsg').textContent = data.error || 'Login failed'; return; }
+      localStorage.setItem('kirana_cached_user', JSON.stringify(data.user));
+      showDashboard();
+    }
+
+    async function showDashboard() {
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('dashSection').style.display = 'block';
+      loadUsers();
+      loadProducts();
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/admin/users');
+      if (!res.ok) return;
+      const users = await res.json();
+      document.getElementById('usersTable').innerHTML = users.map(u => `
+        <tr>
+          <td>${u.full_name}</td>
+          <td>${u.username}</td>
+          <td><span class="badge badge-in">${u.role}</span></td>
+          <td>${u.address || '-'}</td>
+          <td><code>${u.qr_code}</code></td>
+          <td><img src="/api/qr/${u.qr_code}" alt="QR" width="52" height="52" style="border-radius:6px; border:1px solid var(--border);"></td>
+        </tr>
+      `).join('');
+    }
+
+    async function createUser() {
+      const body = {
+        full_name: document.getElementById('newName').value.trim(),
+        phone: document.getElementById('newPhone').value.trim(),
+        address: document.getElementById('newAddress').value.trim(),
+        username: document.getElementById('newUsername').value.trim(),
+        password: document.getElementById('newPassword').value,
+        role: document.getElementById('newRole').value
+      };
+      const res = await fetch('/api/admin/users', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      alert(data.message || data.error);
+      if (res.ok) {
+        document.getElementById('newAddress').value = '';
+        loadUsers();
+      }
+    }
+
+    async function addProduct() {
+      const body = {
+        item_code: document.getElementById('pCode').value.trim(),
+        name: document.getElementById('pName').value.trim(),
+        unit: document.getElementById('pUnit').value.trim() || 'kg',
+        price: document.getElementById('pPrice').value,
+        wholesale_price: document.getElementById('pWholesale').value || 0
+      };
+      const res = await fetch('/api/products', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      alert(data.message || data.error);
+      if (res.ok) {
+        document.getElementById('pCode').value = '';
+        document.getElementById('pName').value = '';
+        document.getElementById('pPrice').value = '';
+        document.getElementById('pWholesale').value = '';
+        loadProducts();
+      }
+    }
+
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      if (!res.ok) return;
+      const products = await res.json();
+      document.getElementById('prodTable').innerHTML = products.map(p => `
+        <tr>
+          <td><input type="text" id="ic-${p.id}" value="${p.item_code || ''}" style="width:95px; margin:0;"></td>
+          <td>${p.name} <small style="color:var(--muted)">(${p.unit})</small></td>
+          <td><input type="number" id="pr-${p.id}" value="${p.price}" style="width:90px; margin:0;"></td>
+          <td><input type="number" id="wp-${p.id}" value="${p.wholesale_price}" style="width:90px; margin:0;"></td>
+          <td>
+            <div class="stock-toggle" data-id="${p.id}" data-val="${p.stock_status}">
+              <button class="${p.stock_status==='In Stock'?'active-in':''}" onclick="setStock(${p.id},'In Stock',this)">In Stock</button>
+              <button class="${p.stock_status==='Low Stock'?'active-low':''}" onclick="setStock(${p.id},'Low Stock',this)">Low Stock</button>
+              <button class="${p.stock_status==='Out of Stock'?'active-out':''}" onclick="setStock(${p.id},'Out of Stock',this)">Out</button>
+            </div>
+          </td>
+          <td><button class="btn btn-sm" onclick="saveProduct(${p.id})">Save</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function setStock(id, val, btn) {
+      const wrap = btn.parentElement;
+      wrap.dataset.val = val;
+      wrap.querySelectorAll('button').forEach(b => b.className = '');
+      if (val === 'In Stock') btn.className = 'active-in';
+      else if (val === 'Low Stock') btn.className = 'active-low';
+      else btn.className = 'active-out';
+    }
+
+    async function saveProduct(id) {
+      const item_code = document.getElementById(`ic-${id}`).value.trim();
+      const price = document.getElementById(`pr-${id}`).value;
+      const wholesale_price = document.getElementById(`wp-${id}`).value;
+      const stock_status = document.querySelector(`.stock-toggle[data-id="${id}"]`).dataset.val;
+      const res = await fetch(`/api/products/${id}`, {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ item_code, price, wholesale_price, stock_status })
+      });
+      if (res.ok) alert('Product updated!');
+    }
+
+    (async () => {
+      const res = await fetch('/api/me');
+      const data = await res.json();
+      if (data.user && data.user.role === 'admin') showDashboard();
+    })();
+  </script>
+</body>
+</html>
