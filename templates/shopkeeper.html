@@ -14,6 +14,7 @@
     .header-actions { display: flex; align-items: center; gap: 8px; }
     .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
     .btn-primary { background: #16a34a; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-secondary { background: #374151; color: #fff; }
     .container { max-width: 960px; margin: 20px auto; padding: 0 14px; }
@@ -28,6 +29,7 @@
     .qr-box { text-align: center; }
     .qr-box img { width: 130px; height: 130px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
     .msg { font-size: 13px; margin-top: 6px; font-weight: bold; }
+    .info-box { padding: 10px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; color: #1e3a8a; margin-top: 10px; }
 
     /* Dark Mode Styles */
     body.dark-mode { background: #111827; color: #f3f4f6; }
@@ -35,6 +37,7 @@
     body.dark-mode input, body.dark-mode select { background: #374151; color: #f9fafb; border-color: #4b5563; }
     body.dark-mode th { background: #374151; color: #f9fafb; }
     body.dark-mode th, body.dark-mode td { border-color: #4b5563; }
+    body.dark-mode .info-box { background: #1e3a8a; color: #f0f9ff; border-color: #3b82f6; }
   </style>
 </head>
 <body>
@@ -81,9 +84,20 @@
       </div>
     </div>
 
+    <!-- Search Dealer (డీలర్ పేరు ఎంటర్ చేస్తే డీటెయిల్స్ + లిస్ట్) -->
+    <div class="card">
+      <h3 style="margin-top:0;">Search Dealer (డీలర్ పేరు ఎంటర్ చేయండి)</h3>
+      <input type="text" id="dealer-search" list="dealer-names-list" placeholder="Type dealer name (e.g. Annapurna Wholesale)" oninput="onDealerSearch()">
+      <datalist id="dealer-names-list"></datalist>
+      <button class="btn btn-blue" onclick="onDealerSearch()" style="margin-top:6px;">Search Dealer</button>
+
+      <div id="dealer-details-box"></div>
+      <div id="dealer-products-box" style="overflow-x:auto;"></div>
+    </div>
+
     <!-- Products Management -->
     <div class="card">
-      <h3 style="margin-top:0;">Manage Products</h3>
+      <h3 style="margin-top:0;">Manage My Products</h3>
       <form id="product-form" class="grid">
         <input type="text" id="prod-code" placeholder="Item Code (e.g. SKU-010)">
         <input type="text" id="prod-name" placeholder="Product Name" required>
@@ -182,6 +196,7 @@ function showDashboard() {
   document.getElementById('dashboard-section').classList.remove('hidden');
   document.getElementById('logout-btn').classList.remove('hidden');
   loadProfile();
+  loadDealerDirectory();
   loadProducts();
   loadOrders();
   loadKhata();
@@ -247,8 +262,76 @@ document.getElementById('profile-form').addEventListener('submit', async (e) => 
   }
 });
 
+// Dealer Search Directory & Wholesale Products
+let allDealers = [];
+
+async function loadDealerDirectory() {
+  const res = await fetch('/api/directory/dealer', { cache: 'no-store' });
+  if (!res.ok) return;
+  allDealers = await res.json();
+  document.getElementById('dealer-names-list').innerHTML = allDealers
+    .map(d => `<option value="${d.full_name}"></option>`).join('');
+}
+
+async function onDealerSearch() {
+  const query = document.getElementById('dealer-search').value.trim().toLowerCase();
+  const detailsBox = document.getElementById('dealer-details-box');
+  const prodBox = document.getElementById('dealer-products-box');
+
+  if (!query) {
+    detailsBox.innerHTML = '';
+    prodBox.innerHTML = '';
+    return;
+  }
+
+  const matched = allDealers.find(d =>
+    d.full_name.toLowerCase().includes(query) || d.username.toLowerCase() === query
+  );
+
+  if (!matched) {
+    detailsBox.innerHTML = '<p style="color:#dc2626;">Dealer not found.</p>';
+    prodBox.innerHTML = '';
+    return;
+  }
+
+  detailsBox.innerHTML = `
+    <div class="info-box">
+      <strong>Dealer Name:</strong> ${matched.full_name}<br>
+      <strong>QR Code:</strong> ${matched.qr_code}
+    </div>
+  `;
+
+  const res = await fetch(`/api/products/by-owner/${matched.username}`, { cache: 'no-store' });
+  const products = await res.json();
+
+  if (products.length === 0) {
+    prodBox.innerHTML = '<p>No wholesale items added by this dealer yet.</p>';
+    return;
+  }
+
+  prodBox.innerHTML = `
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Item</th><th>Unit</th><th>Wholesale Price</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        ${products.map(p => `
+          <tr>
+            <td>${p.item_code || ''}</td>
+            <td>${p.name}</td>
+            <td>${p.unit}</td>
+            <td>₹${p.wholesale_price || p.price}</td>
+            <td>${p.stock_status}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
 async function loadProducts() {
   const res = await fetch('/api/products', { cache: 'no-store' });
+  if (!res.ok) return;
   const rows = await res.json();
   const tbody = document.getElementById('products-tbody');
   tbody.innerHTML = rows.map(p => `
