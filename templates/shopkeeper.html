@@ -4,440 +4,300 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shopkeeper Portal - Inti Kirana List</title>
-  <link rel="manifest" href="/manifest.json">
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #1f2937; transition: background 0.2s, color 0.2s; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; }
     header { background: #16a34a; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    header h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; }
-    header img { height: 32px; border-radius: 6px; background: #fff; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    .btn-primary { background: #16a34a; color: #fff; }
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-secondary { background: #374151; color: #fff; }
-    .container { max-width: 960px; margin: 20px auto; padding: 0 14px; }
+    .container { max-width: 1020px; margin: 20px auto; padding: 0 14px; }
     .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     .hidden { display: none; }
-    input, select { width: 100%; padding: 9px; margin: 6px 0; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #1f2937; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    .btn { padding: 7px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .btn-primary { background: #16a34a; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-wa { background: #128c7e; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #374151; color: #fff; }
+    input, select { width: 100%; padding: 9px; margin: 6px 0; border: 1px solid #d1d5db; border-radius: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
     th { background: #f9fafb; }
     .profile-flex { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
-    .qr-box { text-align: center; }
-    .qr-box img { width: 130px; height: 130px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
-    .msg { font-size: 13px; margin-top: 6px; font-weight: bold; }
-    .info-box { padding: 10px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; color: #1e3a8a; margin-top: 10px; }
-
-    /* Dark Mode Styles */
+    .qr-box img { width: 120px; height: 120px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
     body.dark-mode { background: #111827; color: #f3f4f6; }
-    body.dark-mode .card { background: #1f2937; color: #f3f4f6; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
-    body.dark-mode input, body.dark-mode select { background: #374151; color: #f9fafb; border-color: #4b5563; }
-    body.dark-mode th { background: #374151; color: #f9fafb; }
+    body.dark-mode .card { background: #1f2937; color: #f3f4f6; }
+    body.dark-mode input, body.dark-mode select { background: #374151; color: #fff; border-color: #4b5563; }
+    body.dark-mode th { background: #374151; }
     body.dark-mode th, body.dark-mode td { border-color: #4b5563; }
-    body.dark-mode .info-box { background: #1e3a8a; color: #f0f9ff; border-color: #3b82f6; }
   </style>
 </head>
 <body>
-
 <header>
-  <h2><img src="/api/logo" alt="Logo"> Inti Kirana - Shopkeeper</h2>
-  <div class="header-actions">
+  <h2>Inti Kirana - Shopkeeper</h2>
+  <div>
     <button id="theme-toggle" class="btn btn-secondary" onclick="toggleTheme()">🌙 Dark</button>
     <button id="logout-btn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
   </div>
 </header>
-
 <div class="container">
-  <!-- Login Section -->
-  <div id="login-section" class="card" style="max-width: 400px; margin: 40px auto;">
+  <!-- Login + Forgot Password -->
+  <div id="login-section" class="card" style="max-width:400px; margin:40px auto;">
     <h3 style="margin-top:0;">Shopkeeper Login</h3>
     <form id="login-form">
       <input type="text" id="login-username" placeholder="Username" required>
       <input type="password" id="login-password" placeholder="Password" required>
-      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Login</button>
-      <p id="login-msg" class="msg" style="color:#dc2626;"></p>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+      <p id="login-msg" style="color:#dc2626; font-size:13px;"></p>
     </form>
+    <p style="font-size:13px; text-align:center;">
+      <a href="#" onclick="document.getElementById('forgot-box').classList.toggle('hidden'); return false;">Forgot Password?</a>
+    </p>
+    <div id="forgot-box" class="hidden" style="border-top:1px solid #ddd; padding-top:10px;">
+      <input type="text" id="fp-username" placeholder="Username">
+      <input type="text" id="fp-phone" placeholder="Registered Phone Number">
+      <input type="password" id="fp-newpw" placeholder="New Password">
+      <button class="btn btn-blue" style="width:100%;" onclick="resetPassword()">Reset Password</button>
+      <p id="fp-msg" style="font-size:13px; font-weight:bold;"></p>
+    </div>
   </div>
 
-  <!-- Dashboard Section -->
+  <!-- Dashboard -->
   <div id="dashboard-section" class="hidden">
-
-    <!-- Profile & QR Section -->
     <div class="card">
       <h3 style="margin-top:0;">My Profile & QR Code</h3>
       <div class="profile-flex">
-        <div class="qr-box">
-          <img id="profile-qr-img" src="" alt="QR Code">
-          <p id="profile-qr-text" style="font-size:12px; font-weight:bold; margin:6px 0 0;"></p>
+        <div class="qr-box" style="text-align:center;">
+          <img id="profile-qr-img" src="" alt="QR">
+          <p id="profile-qr-text" style="font-size:12px; font-weight:bold;"></p>
         </div>
         <form id="profile-form" style="flex:1; min-width:220px;">
           <input type="text" id="prof-name" placeholder="Shop Name" required>
-          <input type="text" id="prof-phone" placeholder="Phone Number">
-          <input type="text" id="prof-address" placeholder="Shop Address">
-          <input type="password" id="prof-password" placeholder="New Password (Optional)">
-          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Save Profile</button>
-          <p id="prof-msg" class="msg"></p>
+          <input type="text" id="prof-phone" placeholder="Phone">
+          <input type="text" id="prof-address" placeholder="Address">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Save Profile</button>
+          <p id="prof-msg" style="font-size:13px; font-weight:bold;"></p>
         </form>
       </div>
     </div>
 
-    <!-- Search Dealer (డీలర్ పేరు ఎంటర్ చేస్తే డీటెయిల్స్ + లిస్ట్) -->
+    <!-- Search Dealer + QR Scanner + WhatsApp Share -->
     <div class="card">
-      <h3 style="margin-top:0;">Search Dealer (డీలర్ పేరు ఎంటర్ చేయండి)</h3>
-      <input type="text" id="dealer-search" list="dealer-names-list" placeholder="Type dealer name (e.g. Annapurna Wholesale)" oninput="onDealerSearch()">
+      <h3 style="margin-top:0;">Search Dealer / Scan QR</h3>
+      <input type="text" id="dealer-search" list="dealer-names-list" placeholder="Type dealer name..." oninput="onDealerSearch()">
       <datalist id="dealer-names-list"></datalist>
-      <button class="btn btn-blue" onclick="onDealerSearch()" style="margin-top:6px;">Search Dealer</button>
-
-      <div id="dealer-details-box"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+        <button class="btn btn-blue" onclick="onDealerSearch()">Search</button>
+        <button class="btn btn-secondary" onclick="startQrScanner()">📷 Scan QR</button>
+        <button id="stop-scan-btn" class="btn btn-danger hidden" onclick="stopQrScanner()">✖ Stop Camera</button>
+        <button id="wa-qr-btn" class="btn btn-wa hidden" onclick="shareScannedOnWA()">📲 Send QR Details to WhatsApp</button>
+      </div>
+      <div id="qr-reader" style="width:100%; max-width:300px; margin-top:10px;"></div>
+      <div id="dealer-details-box" style="margin-top:10px;"></div>
       <div id="dealer-products-box" style="overflow-x:auto;"></div>
     </div>
 
-    <!-- Products Management -->
+    <!-- Manage Products -->
     <div class="card">
       <h3 style="margin-top:0;">Manage My Products</h3>
       <form id="product-form" class="grid">
-        <input type="text" id="prod-code" placeholder="Item Code (e.g. SKU-010)">
+        <input type="text" id="prod-code" placeholder="Item Code">
         <input type="text" id="prod-name" placeholder="Product Name" required>
         <input type="text" id="prod-unit" placeholder="Unit (e.g. 1 kg)" required>
-        <input type="number" step="0.01" id="prod-price" placeholder="Retail Price" required>
-        <input type="number" step="0.01" id="prod-wprice" placeholder="Wholesale Price">
-        <select id="prod-status">
-          <option value="In Stock">In Stock</option>
-          <option value="Low Stock">Low Stock</option>
-          <option value="Out of Stock">Out of Stock</option>
-        </select>
-        <button type="submit" class="btn btn-primary">Add Product</button>
+        <input type="number" step="0.01" id="prod-price" placeholder="Price" required>
+        <select id="prod-status"><option>In Stock</option><option>Low Stock</option><option>Out of Stock</option></select>
+        <button type="submit" class="btn btn-primary">Add Item</button>
       </form>
       <div style="overflow-x:auto;">
         <table>
-          <thead>
-            <tr><th>Code</th><th>Name</th><th>Unit</th><th>Price</th><th>Status</th><th>Action</th></tr>
-          </thead>
+          <thead><tr><th>Code</th><th>Name</th><th>Unit</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
           <tbody id="products-tbody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- Customer Orders -->
+    <!-- Customer Orders with Est. Time, Print Bill & WhatsApp -->
     <div class="card">
-      <h3 style="margin-top:0;">Customer Orders</h3>
+      <h3 style="margin-top:0;">Customer Orders (Status, Est. Time, Print / WhatsApp Bill)</h3>
       <div style="overflow-x:auto;">
         <table>
-          <thead>
-            <tr><th>Tracking</th><th>Customer</th><th>Phone</th><th>Total</th><th>Status</th><th>Update</th></tr>
-          </thead>
+          <thead><tr><th>Tracking</th><th>Customer</th><th>Total</th><th>Status & Est. Time</th><th>Bill Copy</th></tr></thead>
           <tbody id="orders-tbody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- Khata (Credit Ledger) -->
+    <!-- Khata -->
     <div class="card">
       <h3 style="margin-top:0;">Khata (Credit Ledger)</h3>
       <form id="khata-form" class="grid">
         <input type="text" id="khata-name" placeholder="Customer Name" required>
         <input type="text" id="khata-phone" placeholder="Phone">
-        <select id="khata-type">
-          <option value="credit">Credit (Given)</option>
-          <option value="payment">Payment (Received)</option>
-        </select>
+        <select id="khata-type"><option value="credit">Credit</option><option value="payment">Payment</option></select>
         <input type="number" step="0.01" id="khata-amount" placeholder="Amount" required>
         <input type="text" id="khata-note" placeholder="Note">
-        <button type="submit" class="btn btn-secondary">Save Entry</button>
+        <button type="submit" class="btn btn-secondary">Save</button>
       </form>
       <div style="overflow-x:auto;">
         <table>
-          <thead>
-            <tr><th>Party</th><th>Type</th><th>Amount</th><th>Note</th><th>Date</th></tr>
-          </thead>
+          <thead><tr><th>Party</th><th>Type</th><th>Amount</th><th>Note</th><th>Date</th></tr></thead>
           <tbody id="khata-tbody"></tbody>
         </table>
       </div>
     </div>
-
   </div>
 </div>
 
 <script>
-// Theme (Dark / Light) Persistence
-function applyTheme(theme) {
-  const btn = document.getElementById('theme-toggle');
-  if (theme === 'dark') {
-    document.body.classList.add('dark-mode');
-    if (btn) btn.textContent = '☀️ Light';
-  } else {
-    document.body.classList.remove('dark-mode');
-    if (btn) btn.textContent = '🌙 Dark';
-  }
-}
+let allDealers = [], allOrders = [], lastScannedUser = null, html5QrCode = null;
+function applyTheme(t){document.body.classList.toggle('dark-mode',t==='dark');document.getElementById('theme-toggle').textContent=t==='dark'?'☀️ Light':'🌙 Dark';}
+function toggleTheme(){const n=document.body.classList.contains('dark-mode')?'light':'dark';localStorage.setItem('inti-kirana-theme',n);applyTheme(n);}
+applyTheme(localStorage.getItem('inti-kirana-theme')||'light');
 
-function toggleTheme() {
-  const isDark = document.body.classList.contains('dark-mode');
-  const nextTheme = isDark ? 'light' : 'dark';
-  localStorage.setItem('inti-kirana-theme', nextTheme);
-  applyTheme(nextTheme);
-}
-
-applyTheme(localStorage.getItem('inti-kirana-theme') || 'light');
-
-async function checkAuth() {
-  const res = await fetch('/api/me', { cache: 'no-store' });
-  const data = await res.json();
-  if (data.user && data.user.role === 'shopkeeper') {
-    showDashboard();
-  }
-}
-
-function showDashboard() {
+async function checkAuth(){const r=await fetch('/api/me',{cache:'no-store'});const d=await r.json();if(d.user&&d.user.role==='shopkeeper')showDashboard();}
+function showDashboard(){
   document.getElementById('login-section').classList.add('hidden');
   document.getElementById('dashboard-section').classList.remove('hidden');
   document.getElementById('logout-btn').classList.remove('hidden');
-  loadProfile();
-  loadDealerDirectory();
-  loadProducts();
-  loadOrders();
-  loadKhata();
+  loadProfile(); loadDealerDirectory(); loadProducts(); loadOrders(); loadKhata();
 }
-
-document.getElementById('login-form').addEventListener('submit', async (e) => {
+document.getElementById('login-form').addEventListener('submit',async e=>{
   e.preventDefault();
-  const res = await fetch('/api/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      username: document.getElementById('login-username').value.trim(),
-      password: document.getElementById('login-password').value,
-      role: 'shopkeeper'
-    })
-  });
-  const data = await res.json();
-  if (res.ok) {
-    showDashboard();
-  } else {
-    document.getElementById('login-msg').textContent = data.error || 'Login failed';
-  }
+  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username:document.getElementById('login-username').value.trim(),password:document.getElementById('login-password').value,role:'shopkeeper'})});
+  const d=await r.json();
+  if(r.ok) showDashboard(); else document.getElementById('login-msg').textContent=d.error||'Failed';
+});
+async function resetPassword(){
+  const r=await fetch('/api/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    username:document.getElementById('fp-username').value.trim(),
+    phone:document.getElementById('fp-phone').value.trim(),
+    new_password:document.getElementById('fp-newpw').value.trim()
+  })});
+  const d=await r.json();const m=document.getElementById('fp-msg');
+  m.style.color=r.ok?'#16a34a':'#dc2626';m.textContent=d.message||d.error;
+}
+async function logout(){await fetch('/api/logout',{method:'POST'});location.reload();}
+
+async function loadProfile(){
+  const r=await fetch('/api/profile',{cache:'no-store'});if(!r.ok)return;const u=await r.json();
+  document.getElementById('prof-name').value=u.full_name||'';document.getElementById('prof-phone').value=u.phone||'';
+  document.getElementById('prof-address').value=u.address||'';document.getElementById('profile-qr-text').textContent=u.qr_code||'';
+  document.getElementById('profile-qr-img').src=`/api/qr/${u.qr_code}?t=${Date.now()}`;
+}
+document.getElementById('profile-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const r=await fetch('/api/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    full_name:document.getElementById('prof-name').value.trim(),phone:document.getElementById('prof-phone').value.trim(),address:document.getElementById('prof-address').value.trim()
+  })});
+  if(r.ok){document.getElementById('prof-msg').textContent='Updated!';await loadProfile();}
 });
 
-async function logout() {
-  await fetch('/api/logout', { method: 'POST' });
-  location.reload();
+async function loadDealerDirectory(){
+  const r=await fetch('/api/directory/dealer',{cache:'no-store'});if(!r.ok)return;allDealers=await r.json();
+  document.getElementById('dealer-names-list').innerHTML=allDealers.map(d=>`<option value="${d.full_name}"></option>`).join('');
+}
+async function onDealerSearch(){
+  const q=document.getElementById('dealer-search').value.trim().toLowerCase();
+  const dBox=document.getElementById('dealer-details-box'),pBox=document.getElementById('dealer-products-box');
+  if(!q){dBox.innerHTML='';pBox.innerHTML='';return;}
+  const m=allDealers.find(d=>d.full_name.toLowerCase().includes(q)||d.username.toLowerCase()===q);
+  if(!m){dBox.innerHTML='<p style="color:#dc2626;">Dealer not found.</p>';pBox.innerHTML='';return;}
+  dBox.innerHTML=`<strong>${m.full_name}</strong> | Phone: ${m.phone||'N/A'} | QR: ${m.qr_code}`;
+  const r=await fetch(`/api/products/by-owner/${m.username}`,{cache:'no-store'});const rows=await r.json();
+  pBox.innerHTML=rows.length?`<table><thead><tr><th>Code</th><th>Item</th><th>Unit</th><th>Price</th><th>Status</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${p.item_code||''}</td><td>${p.name}</td><td>${p.unit}</td><td>₹${p.wholesale_price||p.price}</td><td>${p.stock_status}</td></tr>`).join('')}</tbody></table>`:'<p>No items yet.</p>';
 }
 
-async function loadProfile() {
-  const res = await fetch('/api/profile', { cache: 'no-store' });
-  if (!res.ok) return;
-  const user = await res.json();
-  document.getElementById('prof-name').value = user.full_name || '';
-  document.getElementById('prof-phone').value = user.phone || '';
-  document.getElementById('prof-address').value = user.address || '';
-  document.getElementById('profile-qr-text').textContent = user.qr_code || '';
-  document.getElementById('profile-qr-img').src = `/api/qr/${user.qr_code}?t=${Date.now()}`;
+async function startQrScanner(){
+  document.getElementById('stop-scan-btn').classList.remove('hidden');
+  if(!html5QrCode) html5QrCode=new Html5Qrcode("qr-reader");
+  try{
+    await html5QrCode.start({facingMode:"environment"},{fps:10,qrbox:{width:220,height:220}},async txt=>{
+      await stopQrScanner();
+      const r=await fetch('/api/qr/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qr_code:txt.trim()})});
+      const d=await r.json();
+      if(!r.ok||!d.user){alert('Invalid QR: '+txt);return;}
+      lastScannedUser=d.user;
+      document.getElementById('wa-qr-btn').classList.remove('hidden');
+      if(d.user.role==='dealer'){document.getElementById('dealer-search').value=d.user.full_name;onDealerSearch();}
+      else{alert(`Scanned: ${d.user.full_name} (${d.user.role})\nPhone: ${d.user.phone||'N/A'}\nQR: ${d.user.qr_code}`);}
+    });
+  }catch(err){alert('Allow camera permission on HTTPS link.');document.getElementById('stop-scan-btn').classList.add('hidden');}
+}
+async function stopQrScanner(){if(html5QrCode&&html5QrCode.isScanning)await html5QrCode.stop();document.getElementById('stop-scan-btn').classList.add('hidden');}
+function shareScannedOnWA(){
+  if(!lastScannedUser)return;
+  const txt=`User Details:\nName: ${lastScannedUser.full_name}\nRole: ${lastScannedUser.role}\nPhone: ${lastScannedUser.phone||'N/A'}\nQR: ${lastScannedUser.qr_code}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank');
 }
 
-document.getElementById('profile-form').addEventListener('submit', async (e) => {
+async function loadProducts(){
+  const r=await fetch('/api/products',{cache:'no-store'});const rows=await r.json();
+  document.getElementById('products-tbody').innerHTML=rows.map(p=>`<tr><td>${p.item_code||''}</td><td>${p.name}</td><td>${p.unit}</td><td>₹${p.price}</td><td>${p.stock_status}</td><td><button class="btn btn-danger" onclick="delProd(${p.id})">Delete</button></td></tr>`).join('');
+}
+document.getElementById('product-form').addEventListener('submit',async e=>{
   e.preventDefault();
-  const res = await fetch('/api/profile', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      full_name: document.getElementById('prof-name').value.trim(),
-      phone: document.getElementById('prof-phone').value.trim(),
-      address: document.getElementById('prof-address').value.trim(),
-      new_password: document.getElementById('prof-password').value.trim()
-    })
-  });
-  const data = await res.json();
-  const msg = document.getElementById('prof-msg');
-  if (res.ok) {
-    msg.style.color = '#16a34a';
-    msg.textContent = 'Profile updated successfully!';
-    document.getElementById('prof-password').value = '';
-    await loadProfile();
-  } else {
-    msg.style.color = '#dc2626';
-    msg.textContent = data.error || 'Update failed';
-  }
+  const r=await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    item_code:document.getElementById('prod-code').value.trim(),name:document.getElementById('prod-name').value.trim(),
+    unit:document.getElementById('prod-unit').value.trim(),price:document.getElementById('prod-price').value,stock_status:document.getElementById('prod-status').value
+  })});
+  if(r.ok){e.target.reset();await loadProducts();}
 });
+async function delProd(id){const r=await fetch(`/api/products/${id}`,{method:'DELETE'});if(r.ok)await loadProducts();}
 
-// Dealer Search Directory & Wholesale Products
-let allDealers = [];
-
-async function loadDealerDirectory() {
-  const res = await fetch('/api/directory/dealer', { cache: 'no-store' });
-  if (!res.ok) return;
-  allDealers = await res.json();
-  document.getElementById('dealer-names-list').innerHTML = allDealers
-    .map(d => `<option value="${d.full_name}"></option>`).join('');
-}
-
-async function onDealerSearch() {
-  const query = document.getElementById('dealer-search').value.trim().toLowerCase();
-  const detailsBox = document.getElementById('dealer-details-box');
-  const prodBox = document.getElementById('dealer-products-box');
-
-  if (!query) {
-    detailsBox.innerHTML = '';
-    prodBox.innerHTML = '';
-    return;
-  }
-
-  const matched = allDealers.find(d =>
-    d.full_name.toLowerCase().includes(query) || d.username.toLowerCase() === query
-  );
-
-  if (!matched) {
-    detailsBox.innerHTML = '<p style="color:#dc2626;">Dealer not found.</p>';
-    prodBox.innerHTML = '';
-    return;
-  }
-
-  detailsBox.innerHTML = `
-    <div class="info-box">
-      <strong>Dealer Name:</strong> ${matched.full_name}<br>
-      <strong>QR Code:</strong> ${matched.qr_code}
-    </div>
-  `;
-
-  const res = await fetch(`/api/products/by-owner/${matched.username}`, { cache: 'no-store' });
-  const products = await res.json();
-
-  if (products.length === 0) {
-    prodBox.innerHTML = '<p>No wholesale items added by this dealer yet.</p>';
-    return;
-  }
-
-  prodBox.innerHTML = `
-    <table>
-      <thead>
-        <tr><th>Code</th><th>Item</th><th>Unit</th><th>Wholesale Price</th><th>Status</th></tr>
-      </thead>
-      <tbody>
-        ${products.map(p => `
-          <tr>
-            <td>${p.item_code || ''}</td>
-            <td>${p.name}</td>
-            <td>${p.unit}</td>
-            <td>₹${p.wholesale_price || p.price}</td>
-            <td>${p.stock_status}</td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
-  `;
-}
-
-async function loadProducts() {
-  const res = await fetch('/api/products', { cache: 'no-store' });
-  if (!res.ok) return;
-  const rows = await res.json();
-  const tbody = document.getElementById('products-tbody');
-  tbody.innerHTML = rows.map(p => `
-    <tr>
-      <td>${p.item_code || ''}</td>
-      <td>${p.name}</td>
-      <td>${p.unit}</td>
-      <td>₹${p.price}</td>
-      <td>${p.stock_status}</td>
-      <td><button class="btn btn-danger" style="padding:4px 8px;font-size:12px;" onclick="deleteProduct(${p.id})">Delete</button></td>
-    </tr>
-  `).join('');
-}
-
-document.getElementById('product-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const res = await fetch('/api/products', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      item_code: document.getElementById('prod-code').value.trim(),
-      name: document.getElementById('prod-name').value.trim(),
-      unit: document.getElementById('prod-unit').value.trim(),
-      price: document.getElementById('prod-price').value,
-      wholesale_price: document.getElementById('prod-wprice').value || 0,
-      stock_status: document.getElementById('prod-status').value
-    })
-  });
-  if (res.ok) {
-    e.target.reset();
-    await loadProducts();
-  }
-});
-
-async function deleteProduct(id) {
-  const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
-  if (res.ok) {
-    await loadProducts();
-  }
-}
-
-async function loadOrders() {
-  const res = await fetch('/api/orders/customer', { cache: 'no-store' });
-  if (!res.ok) return;
-  const rows = await res.json();
-  document.getElementById('orders-tbody').innerHTML = rows.map(o => `
+async function loadOrders(){
+  const r=await fetch('/api/orders/customer',{cache:'no-store'});if(!r.ok)return;allOrders=await r.json();
+  document.getElementById('orders-tbody').innerHTML=allOrders.map((o,i)=>`
     <tr>
       <td>${o.tracking_code}</td>
       <td>${o.customer_name}</td>
-      <td>${o.customer_phone || ''}</td>
       <td>₹${o.total_amount}</td>
-      <td>${o.status}</td>
       <td>
-        <select onchange="updateOrderStatus('${o.tracking_code}', this.value)">
+        <select id="st-${o.tracking_code}" style="margin:2px 0; padding:4px;">
           <option ${o.status==='Pending'?'selected':''}>Pending</option>
           <option ${o.status==='Packed'?'selected':''}>Packed</option>
           <option ${o.status==='Delivered'?'selected':''}>Delivered</option>
         </select>
+        <input type="text" id="time-${o.tracking_code}" value="${o.estimated_time||''}" placeholder="e.g. 30 mins" style="margin:2px 0; padding:4px;">
+        <button class="btn btn-primary" style="padding:4px 8px; margin-top:2px;" onclick="updStatus('${o.tracking_code}', document.getElementById('st-${o.tracking_code}').value, document.getElementById('time-${o.tracking_code}').value)">Save</button>
       </td>
-    </tr>
-  `).join('');
+      <td>
+        <button class="btn btn-secondary" onclick="printBill(allOrders[${i}])">🖨</button>
+        <button class="btn btn-wa" onclick="sendWA(allOrders[${i}])">📲</button>
+      </td>
+    </tr>`).join('');
+}
+async function updStatus(code, status, estimated_time=''){
+  const r=await fetch('/api/order/update-status',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({type:'customer',tracking_code:code,status,estimated_time})});
+  if(r.ok) await loadOrders();
 }
 
-async function updateOrderStatus(code, status) {
-  const res = await fetch('/api/order/update-status', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'customer', tracking_code: code, status })
-  });
-  if (res.ok) await loadOrders();
+function sendWA(o){
+  const items=JSON.parse(o.items_json||'[]').map(i=>`- ${i.name} (${i.unit_label||i.qty}) : ₹${i.line_total||i.price}`).join('\n');
+  const msg=`*Inti Kirana Bill*\nTracking: ${o.tracking_code}\nName: ${o.customer_name}\nStatus: ${o.status}\nEst. Time: ${o.estimated_time||'Will update soon'}\n---\n${items}\n---\n*Total: ₹${o.total_amount}*`;
+  const ph=(o.customer_phone||'').replace(/\D/g,'');
+  window.open(ph?`https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function printBill(o){
+  const rows=JSON.parse(o.items_json||'[]').map(i=>`<tr><td>${i.name}</td><td>${i.unit_label||i.qty}</td><td align="right">₹${i.line_total||i.price}</td></tr>`).join('');
+  const w=window.open('','','width=400,height=600');
+  w.document.write(`<html><head><title>${o.tracking_code}</title><style>body{font-family:Arial;padding:14px;}table{width:100%;border-collapse:collapse;}th,td{border-bottom:1px solid #ccc;padding:6px;}</style></head><body><h2>Inti Kirana List</h2><p>Tracking: ${o.tracking_code}<br>Customer: ${o.customer_name}<br>Est. Time: ${o.estimated_time||'Pending confirmation'}</p><table><thead><tr><th align="left">Item</th><th align="left">Qty</th><th align="right">Amt</th></tr></thead><tbody>${rows}</tbody></table><h3 align="right">Total: ₹${o.total_amount}</h3><script>window.print();<\/script></body></html>`);
+  w.document.close();
 }
 
-async function loadKhata() {
-  const res = await fetch('/api/khata', { cache: 'no-store' });
-  if (!res.ok) return;
-  const rows = await res.json();
-  document.getElementById('khata-tbody').innerHTML = rows.map(k => `
-    <tr>
-      <td>${k.party_name}</td>
-      <td>${k.entry_type}</td>
-      <td>₹${k.amount}</td>
-      <td>${k.note || ''}</td>
-      <td>${k.created_at}</td>
-    </tr>
-  `).join('');
+async function loadKhata(){
+  const r=await fetch('/api/khata',{cache:'no-store'});if(!r.ok)return;const rows=await r.json();
+  document.getElementById('khata-tbody').innerHTML=rows.map(k=>`<tr><td>${k.party_name}</td><td>${k.entry_type}</td><td>₹${k.amount}</td><td>${k.note||''}</td><td>${k.created_at}</td></tr>`).join('');
 }
-
-document.getElementById('khata-form').addEventListener('submit', async (e) => {
+document.getElementById('khata-form').addEventListener('submit',async e=>{
   e.preventDefault();
-  const res = await fetch('/api/khata', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      party_name: document.getElementById('khata-name').value.trim(),
-      party_phone: document.getElementById('khata-phone').value.trim(),
-      entry_type: document.getElementById('khata-type').value,
-      amount: document.getElementById('khata-amount').value,
-      note: document.getElementById('khata-note').value.trim()
-    })
-  });
-  if (res.ok) {
-    e.target.reset();
-    await loadKhata();
-  }
+  const r=await fetch('/api/khata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    party_name:document.getElementById('khata-name').value.trim(),party_phone:document.getElementById('khata-phone').value.trim(),
+    entry_type:document.getElementById('khata-type').value,amount:document.getElementById('khata-amount').value,note:document.getElementById('khata-note').value.trim()
+  })});
+  if(r.ok){e.target.reset();await loadKhata();}
 });
-
 checkAuth();
 </script>
 </body>
