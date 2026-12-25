@@ -169,7 +169,7 @@ function toggleTheme() {
 applyTheme(localStorage.getItem('inti-kirana-theme') || 'light');
 
 async function checkAuth() {
-  const res = await fetch('/api/me');
+  const res = await fetch('/api/me', { cache: 'no-store' });
   const data = await res.json();
   if (data.user && data.user.role === 'shopkeeper') {
     showDashboard();
@@ -211,14 +211,14 @@ async function logout() {
 }
 
 async function loadProfile() {
-  const res = await fetch('/api/profile');
+  const res = await fetch('/api/profile', { cache: 'no-store' });
   if (!res.ok) return;
   const user = await res.json();
   document.getElementById('prof-name').value = user.full_name || '';
   document.getElementById('prof-phone').value = user.phone || '';
   document.getElementById('prof-address').value = user.address || '';
   document.getElementById('profile-qr-text').textContent = user.qr_code || '';
-  document.getElementById('profile-qr-img').src = `/api/qr/${user.qr_code}`;
+  document.getElementById('profile-qr-img').src = `/api/qr/${user.qr_code}?t=${Date.now()}`;
 }
 
 document.getElementById('profile-form').addEventListener('submit', async (e) => {
@@ -239,7 +239,7 @@ document.getElementById('profile-form').addEventListener('submit', async (e) => 
     msg.style.color = '#16a34a';
     msg.textContent = 'Profile updated successfully!';
     document.getElementById('prof-password').value = '';
-    loadProfile();
+    await loadProfile();
   } else {
     msg.style.color = '#dc2626';
     msg.textContent = data.error || 'Update failed';
@@ -247,7 +247,7 @@ document.getElementById('profile-form').addEventListener('submit', async (e) => 
 });
 
 async function loadProducts() {
-  const res = await fetch('/api/products');
+  const res = await fetch('/api/products', { cache: 'no-store' });
   const rows = await res.json();
   const tbody = document.getElementById('products-tbody');
   tbody.innerHTML = rows.map(p => `
@@ -278,19 +278,19 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
   });
   if (res.ok) {
     e.target.reset();
-    loadProducts();
+    await loadProducts();
   }
 });
 
 async function deleteProduct(id) {
   const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
   if (res.ok) {
-    loadProducts();
+    await loadProducts();
   }
 }
 
 async function loadOrders() {
-  const res = await fetch('/api/orders/customer');
+  const res = await fetch('/api/orders/customer', { cache: 'no-store' });
   if (!res.ok) return;
   const rows = await res.json();
   document.getElementById('orders-tbody').innerHTML = rows.map(o => `
@@ -317,11 +317,11 @@ async function updateOrderStatus(code, status) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ type: 'customer', tracking_code: code, status })
   });
-  if (res.ok) loadOrders();
+  if (res.ok) await loadOrders();
 }
 
 async function loadKhata() {
-  const res = await fetch('/api/khata');
+  const res = await fetch('/api/khata', { cache: 'no-store' });
   if (!res.ok) return;
   const rows = await res.json();
   document.getElementById('khata-tbody').innerHTML = rows.map(k => `
@@ -350,7 +350,7 @@ document.getElementById('khata-form').addEventListener('submit', async (e) => {
   });
   if (res.ok) {
     e.target.reset();
-    loadKhata();
+    await loadKhata();
   }
 });
 
