@@ -107,9 +107,25 @@ def init_db():
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )''')
 
-    # Default Accounts
+    # Admin Account from Render Environment Variables
+    admin_username = os.environ.get('ADMIN_USERNAME', 'admin').strip()
+    admin_password = os.environ.get('ADMIN_PASSWORD', 'admin123')
+
+    existing_admin = c.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
+    if existing_admin:
+        # Render Environment Variables lo update chesina username/password ni sync chestundi
+        c.execute(
+            'UPDATE users SET username = ?, password_hash = ? WHERE id = ?',
+            (admin_username, generate_password_hash(admin_password), existing_admin['id'])
+        )
+    else:
+        c.execute(
+            'INSERT INTO users (username, password_hash, role, full_name, phone, address, qr_code) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            (admin_username, generate_password_hash(admin_password), 'admin', 'System Admin', '9000000000', 'HQ Admin Office', 'QR-ADMIN-001')
+        )
+
+    # Other Default Accounts
     default_users = [
-        ('admin', 'admin123', 'admin', 'System Admin', '9000000000', 'HQ Admin Office', 'QR-ADMIN-001'),
         ('shop1', '1234', 'shopkeeper', 'Sri Lakshmi Kirana', '9876543210', 'Main Road, Near Bus Stand', 'QR-SHOP-001'),
         ('dealer1', '1234', 'dealer', 'Annapurna Wholesale', '9123456780', 'Market Yard Godown #4', 'QR-DEALER-001'),
         ('cust1', '1234', 'customer', 'Ramesh Kumar', '9988776655', 'D.No 12-4, Gandhi Nagar', 'QR-CUST-001'),
