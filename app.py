@@ -170,7 +170,6 @@ def role_required(*roles):
         return wrapped
     return decorator
 
-# ---------------- Page Routes ----------------
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -505,6 +504,23 @@ def add_product():
     conn.close()
     return jsonify({'message': 'Product added', 'item_code': item_code})
 
+@app.route('/api/products/<int:product_id>/status', methods=['PUT'])
+@role_required('admin', 'shopkeeper', 'dealer')
+def toggle_product_status(product_id):
+    data = request.get_json() or {}
+    new_status = data.get('stock_status', 'In Stock')
+    if new_status not in ('In Stock', 'Low Stock', 'Out of Stock'):
+        return jsonify({'error': 'Invalid status'}), 400
+
+    conn = get_db()
+    conn.execute(
+        'UPDATE products SET stock_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+        (new_status, product_id)
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({'message': 'Status updated', 'stock_status': new_status})
+
 @app.route('/api/products/<int:product_id>', methods=['DELETE'])
 @role_required('admin', 'shopkeeper', 'dealer')
 def delete_product(product_id):
@@ -536,7 +552,7 @@ def create_customer_order():
 
     items, total_amount = [], 0.0
     for it in raw_items:
-        mode = it.get('mode', 'qty') # 'qty' or 'rupees'
+        mode = it.get('mode', 'qty')
         qty = float(it.get('qty') or 0)
         rupees = float(it.get('rupees') or 0)
 
