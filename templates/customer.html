@@ -6,31 +6,130 @@
   <title>Customer Portal - Inti Kirana List</title>
   <link rel="manifest" href="/manifest.json">
   <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #1f2937; }
-    header { background: #0f766e; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    header h2 { margin: 0; font-size: 18px; }
-    .container { max-width: 980px; margin: 18px auto; padding: 0 12px; }
-    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    .hidden { display: none; }
-    .btn { padding: 7px 11px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
-    .btn-primary { background: #0f766e; color: #fff; }
-    .btn-green { background: #16a34a; color: #fff; }
-    .btn-wa { background: #128c7e; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-secondary { background: #374151; color: #fff; }
-    input, select { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #d1d5db; border-radius: 6px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border: 1px solid #e5e7eb; padding: 7px; text-align: left; }
-    th { background: #f9fafb; }
-    .profile-flex { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
-    .qr-box img { width: 115px; height: 115px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
-    body.dark-mode { background: #111827; color: #f3f4f6; }
-    body.dark-mode .card { background: #1f2937; color: #f3f4f6; }
-    body.dark-mode input, body.dark-mode select { background: #374151; color: #fff; border-color: #4b5563; }
-    body.dark-mode th { background: #374151; }
-    body.dark-mode th, body.dark-mode td { border-color: #4b5563; }
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f3f4f6;
+      color: #1f2937;
+    }
+    header {
+      background: #0f766e;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 18px auto;
+      padding: 0 12px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .hidden {
+      display: none;
+    }
+    .btn {
+      padding: 7px 11px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-primary {
+      background: #0f766e;
+      color: #fff;
+    }
+    .btn-green {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-wa {
+      background: #128c7e;
+      color: #fff;
+    }
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #374151;
+      color: #fff;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 7px;
+      text-align: left;
+    }
+    th {
+      background: #f9fafb;
+    }
+    .profile-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+    }
+    .qr-box img {
+      width: 115px;
+      height: 115px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #fff;
+      padding: 4px;
+    }
+    body.dark-mode {
+      background: #111827;
+      color: #f3f4f6;
+    }
+    body.dark-mode .card {
+      background: #1f2937;
+      color: #f3f4f6;
+    }
+    body.dark-mode input,
+    body.dark-mode select {
+      background: #374151;
+      color: #fff;
+      border-color: #4b5563;
+    }
+    body.dark-mode th {
+      background: #374151;
+    }
+    body.dark-mode th,
+    body.dark-mode td {
+      border-color: #4b5563;
+    }
   </style>
 </head>
 <body>
@@ -116,10 +215,18 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;" data-i18n="myOrders">My Orders (Est. Time, PDF & WhatsApp)</h3>
+      <h3 style="margin-top:0;" data-i18n="myOrders">My Orders (Time, Bill Image & PDF)</h3>
       <div style="overflow-x:auto;">
         <table>
-          <thead><tr><th>Tracking</th><th>Items</th><th>Status</th><th>Est. Time</th><th>Bill Copy</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Tracking & Time</th>
+              <th>Items</th>
+              <th>Status</th>
+              <th>Est. Time</th>
+              <th>Bill Copy</th>
+            </tr>
+          </thead>
           <tbody id="my-orders-tbody"></tbody>
         </table>
       </div>
@@ -127,223 +234,542 @@
   </div>
 </div>
 
+<div id="bill-image-container" style="position:fixed; left:-9999px; top:0; width:340px; background:#fff; color:#111; padding:16px; border:2px dashed #333; font-family:monospace;"></div>
+
 <script>
 const translations = {
   en: {
-    logout: "Logout", install: "📲 Install", langBtn: "తెలుగు", voiceLang: "en-IN",
-    profileTitle: "My Profile & QR Code", saveProfile: "Save Profile",
-    searchTitle: "Search Shop / Scan QR", searchBtn: "Search", micBtn: "🎤 Mic",
-    scanBtn: "📷 Scan QR", placeOrder: "Place Order", myOrders: "My Orders (Est. Time, PDF & WhatsApp)"
+    logout: "Logout",
+    install: "📲 Install",
+    langBtn: "తెలుగు",
+    voiceLang: "en-IN",
+    profileTitle: "My Profile & QR Code",
+    saveProfile: "Save Profile",
+    searchTitle: "Search Shop / Scan QR",
+    searchBtn: "Search",
+    micBtn: "🎤 Mic",
+    scanBtn: "📷 Scan QR",
+    placeOrder: "Place Order",
+    myOrders: "My Orders (Time, Bill Image & PDF)"
   },
   te: {
-    logout: "లాగౌట్", install: "📲 ఇన్‌స్టాల్", langBtn: "English", voiceLang: "te-IN",
-    profileTitle: "నా ప్రొఫైల్ & QR కోడ్", saveProfile: "ప్రొఫైల్ సేవ్ చేయండి",
-    searchTitle: "షాప్ వెతకండి / QR స్కాన్", searchBtn: "వెతకండి", micBtn: "🎤 మైక్",
-    scanBtn: "📷 QR స్కాన్", placeOrder: "ఆర్డర్ పెట్టండి", myOrders: "నా ఆర్డర్లు (టైమ్, PDF & WhatsApp)"
+    logout: "లాగౌట్",
+    install: "📲 ఇన్‌స్టాల్",
+    langBtn: "English",
+    voiceLang: "te-IN",
+    profileTitle: "నా ప్రొఫైల్ & QR కోడ్",
+    saveProfile: "ప్రొఫైల్ సేవ్ చేయండి",
+    searchTitle: "షాప్ వెతకండి / QR స్కాన్",
+    searchBtn: "వెతకండి",
+    micBtn: "🎤 మైక్",
+    scanBtn: "📷 QR స్కాన్",
+    placeOrder: "ఆర్డర్ పెట్టండి",
+    myOrders: "నా ఆర్డర్లు (టైమ్, బిల్ ఇమేజ్ & PDF)"
   }
 };
+
 let currentLang = localStorage.getItem('inti-kirana-lang') || 'en';
 function applyLanguage(lang) {
-  currentLang = lang; localStorage.setItem('inti-kirana-lang', lang);
+  currentLang = lang;
+  localStorage.setItem('inti-kirana-lang', lang);
   const t = translations[lang];
   document.getElementById('lang-toggle').textContent = t.langBtn;
   document.getElementById('install-btn').textContent = t.install;
-  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (t[k]) el.textContent = t[k]; });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k]) el.textContent = t[k];
+  });
 }
-function toggleLanguage() { applyLanguage(currentLang === 'en' ? 'te' : 'en'); }
+function toggleLanguage() {
+  applyLanguage(currentLang === 'en' ? 'te' : 'en');
+}
 applyLanguage(currentLang);
 
-function applyTheme(t){document.body.classList.toggle('dark-mode',t==='dark');document.getElementById('theme-toggle').textContent=t==='dark'?'☀️ Light':'🌙 Dark';}
-function toggleTheme(){const n=document.body.classList.contains('dark-mode')?'light':'dark';localStorage.setItem('inti-kirana-theme',n);applyTheme(n);}
-applyTheme(localStorage.getItem('inti-kirana-theme')||'light');
+function applyTheme(t) {
+  document.body.classList.toggle('dark-mode', t === 'dark');
+  document.getElementById('theme-toggle').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+}
+function toggleTheme() {
+  const n = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+  localStorage.setItem('inti-kirana-theme', n);
+  applyTheme(n);
+}
+applyTheme(localStorage.getItem('inti-kirana-theme') || 'light');
 
 let deferredPrompt = null;
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('install-btn').classList.remove('hidden'); });
-async function installApp() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById('install-btn').classList.add('hidden'); }
-window.addEventListener('appinstalled', () => document.getElementById('install-btn').classList.add('hidden'));
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-btn').classList.remove('hidden');
+});
+async function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-btn').classList.add('hidden');
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-btn').classList.add('hidden');
+});
+
+function formatDateTime(ts) {
+  if (!ts) return '-';
+  const d = new Date(ts.replace(' ', 'T'));
+  if (isNaN(d.getTime())) return ts;
+  return d.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+}
 
 function startVoiceSearch(inputId) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert("Use Chrome for Voice Search."); return; }
+  if (!SR) {
+    alert("Use Chrome for Voice Search.");
+    return;
+  }
   const rec = new SR();
   rec.lang = translations[currentLang].voiceLang;
   rec.interimResults = false;
   rec.onresult = (e) => {
     const inp = document.getElementById(inputId);
-    if (inp) { inp.value = e.results[0][0].transcript; inp.dispatchEvent(new Event('input')); }
+    if (inp) {
+      inp.value = e.results[0][0].transcript;
+      inp.dispatchEvent(new Event('input'));
+    }
   };
-  rec.onerror = () => alert("Allow Mic permission and try again.");
+  rec.onerror = () => {
+    alert("Allow Mic permission and try again.");
+  };
   rec.start();
 }
 
-let allShops = [], selectedShop = null, shopProds = [], myOrders = [], lastScannedUser = null, html5QrCode = null;
-function switchTab(tab){
-  const isL=tab==='login';
-  document.getElementById('login-form').classList.toggle('hidden',!isL);
-  document.getElementById('register-form').classList.toggle('hidden',isL);
-  document.getElementById('tab-login').className=isL?'btn btn-primary':'btn btn-secondary';
-  document.getElementById('tab-register').className=!isL?'btn btn-primary':'btn btn-secondary';
+let allShops = [];
+let selectedShop = null;
+let shopProds = [];
+let myOrders = [];
+let lastScannedUser = null;
+let html5QrCode = null;
+
+function switchTab(tab) {
+  const isL = tab === 'login';
+  document.getElementById('login-form').classList.toggle('hidden', !isL);
+  document.getElementById('register-form').classList.toggle('hidden', isL);
+  document.getElementById('tab-login').className = isL ? 'btn btn-primary' : 'btn btn-secondary';
+  document.getElementById('tab-register').className = !isL ? 'btn btn-primary' : 'btn btn-secondary';
 }
-async function checkAuth(){const r=await fetch('/api/me',{cache:'no-store'});const d=await r.json();if(d.user&&d.user.role==='customer')showDashboard();}
-function showDashboard(){
+
+async function checkAuth() {
+  const r = await fetch('/api/me', { cache: 'no-store' });
+  const d = await r.json();
+  if (d.user && d.user.role === 'customer') showDashboard();
+}
+
+function showDashboard() {
   document.getElementById('auth-section').classList.add('hidden');
   document.getElementById('dashboard-section').classList.remove('hidden');
   document.getElementById('logout-btn').classList.remove('hidden');
-  loadProfile(); loadShopDirectory(); loadMyOrders();
+  loadProfile();
+  loadShopDirectory();
+  loadMyOrders();
 }
-document.getElementById('login-form').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({username:document.getElementById('login-username').value.trim(),password:document.getElementById('login-password').value,role:'customer'})});
-  const d=await r.json();if(r.ok)showDashboard();else document.getElementById('login-msg').textContent=d.error||'Failed';
-});
-document.getElementById('register-form').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const r=await fetch('/api/customer/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    full_name:document.getElementById('reg-fullname').value.trim(),phone:document.getElementById('reg-phone').value.trim(),
-    address:document.getElementById('reg-address').value.trim(),username:document.getElementById('reg-username').value.trim(),password:document.getElementById('reg-password').value
-  })});
-  const d=await r.json();if(r.ok)showDashboard();else document.getElementById('reg-msg').textContent=d.error||'Failed';
-});
-async function resetPassword(){
-  const r=await fetch('/api/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    username:document.getElementById('fp-username').value.trim(),phone:document.getElementById('fp-phone').value.trim(),new_password:document.getElementById('fp-newpw').value.trim()
-  })});
-  const d=await r.json();const m=document.getElementById('fp-msg');m.style.color=r.ok?'#16a34a':'#dc2626';m.textContent=d.message||d.error;
-}
-async function logout(){await fetch('/api/logout',{method:'POST'});location.reload();}
 
-async function loadProfile(){
-  const r=await fetch('/api/profile',{cache:'no-store'});if(!r.ok)return;const u=await r.json();
-  document.getElementById('prof-name').value=u.full_name||'';document.getElementById('prof-phone').value=u.phone||'';
-  document.getElementById('prof-address').value=u.address||'';document.getElementById('profile-qr-text').textContent=u.qr_code||'';
-  document.getElementById('profile-qr-img').src=`/api/qr/${u.qr_code}?t=${Date.now()}`;
-}
-document.getElementById('profile-form').addEventListener('submit',async e=>{
+document.getElementById('login-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const r=await fetch('/api/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    full_name:document.getElementById('prof-name').value.trim(),phone:document.getElementById('prof-phone').value.trim(),address:document.getElementById('prof-address').value.trim()
-  })});
-  if(r.ok){document.getElementById('prof-msg').textContent='Updated!';await loadProfile();}
+  const r = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: document.getElementById('login-username').value.trim(),
+      password: document.getElementById('login-password').value,
+      role: 'customer'
+    })
+  });
+  const d = await r.json();
+  if (r.ok) showDashboard();
+  else document.getElementById('login-msg').textContent = d.error || 'Failed';
 });
 
-async function loadShopDirectory(){
-  const r=await fetch('/api/directory/shopkeeper',{cache:'no-store'});if(!r.ok)return;allShops=await r.json();
-  document.getElementById('shop-names-list').innerHTML=allShops.map(s=>`<option value="${s.full_name}"></option>`).join('');
+document.getElementById('register-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/customer/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name: document.getElementById('reg-fullname').value.trim(),
+      phone: document.getElementById('reg-phone').value.trim(),
+      address: document.getElementById('reg-address').value.trim(),
+      username: document.getElementById('reg-username').value.trim(),
+      password: document.getElementById('reg-password').value
+    })
+  });
+  const d = await r.json();
+  if (r.ok) showDashboard();
+  else document.getElementById('reg-msg').textContent = d.error || 'Failed';
+});
+
+async function resetPassword() {
+  const r = await fetch('/api/forgot-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: document.getElementById('fp-username').value.trim(),
+      phone: document.getElementById('fp-phone').value.trim(),
+      new_password: document.getElementById('fp-newpw').value.trim()
+    })
+  });
+  const d = await r.json();
+  const m = document.getElementById('fp-msg');
+  m.style.color = r.ok ? '#16a34a' : '#dc2626';
+  m.textContent = d.message || d.error;
 }
-async function onShopSearch(){
-  const q=document.getElementById('shop-search').value.trim().toLowerCase();
-  const dBox=document.getElementById('shop-details-box'),pBox=document.getElementById('shop-products-box'),oBox=document.getElementById('order-action-box');
-  if(!q){dBox.innerHTML='';pBox.innerHTML='';oBox.classList.add('hidden');return;}
-  const m=allShops.find(s=>s.full_name.toLowerCase().includes(q)||s.username.toLowerCase()===q);
-  if(!m){dBox.innerHTML='<p style="color:#dc2626;">Shop not found.</p>';pBox.innerHTML='';oBox.classList.add('hidden');return;}
-  selectedShop=m;dBox.innerHTML=`<strong>${m.full_name}</strong> | Phone: ${m.phone||'N/A'} | QR: ${m.qr_code}`;
-  const r=await fetch(`/api/products/by-owner/${m.username}`,{cache:'no-store'});shopProds=await r.json();
-  if(!shopProds.length){pBox.innerHTML='<p>No items yet.</p>';oBox.classList.add('hidden');return;}
-  pBox.innerHTML=`<table><thead><tr><th>Select</th><th>Item</th><th>Unit</th><th>Qty (OR) ₹ Rupees</th></tr></thead><tbody>${shopProds.map(p=>`
-    <tr>
-      <td>
-        <input type="checkbox" id="chk-${p.id}" style="width:20px;height:20px;cursor:pointer;"
-          ${p.stock_status==='Out of Stock'?'disabled':''}
-          onchange="if(this.checked && document.getElementById('qty-${p.id}').value=='0' && document.getElementById('rs-${p.id}').value=='0'){ document.getElementById('qty-${p.id}').value='1'; } else if(!this.checked){ document.getElementById('qty-${p.id}').value='0'; document.getElementById('rs-${p.id}').value='0'; }">
-      </td>
-      <td>${p.name}</td>
-      <td>${p.unit}</td>
-      <td>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-          <select id="qty-${p.id}" style="width:92px; padding:4px; margin:0;" ${p.stock_status==='Out of Stock'?'disabled':''}
-            onchange="if(parseFloat(this.value)>0){ document.getElementById('rs-${p.id}').value='0'; document.getElementById('chk-${p.id}').checked=true; } else if(document.getElementById('rs-${p.id}').value=='0'){ document.getElementById('chk-${p.id}').checked=false; }">
-            <option value="0">Qty: 0</option>
-            <option value="0.25">1/4</option>
-            <option value="0.5">1/2</option>
-            <option value="0.75">3/4</option>
-            <option value="1">1</option>
-            <option value="1.5">1 1/2</option>
-            <option value="2">2</option>
-            <option value="5">5</option>
-          </select>
-          <select id="rs-${p.id}" style="width:82px; padding:4px; margin:0;" ${p.stock_status==='Out of Stock'?'disabled':''}
-            onchange="if(parseFloat(this.value)>0){ document.getElementById('qty-${p.id}').value='0'; document.getElementById('chk-${p.id}').checked=true; } else if(document.getElementById('qty-${p.id}').value=='0'){ document.getElementById('chk-${p.id}').checked=false; }">
-            <option value="0">₹0</option>
-            <option value="5">₹5</option>
-            <option value="10">₹10</option>
-            <option value="20">₹20</option>
-            <option value="30">₹30</option>
-            <option value="50">₹50</option>
-            <option value="100">₹100</option>
-            <option value="200">₹200</option>
-          </select>
-        </div>
-      </td>
-    </tr>`).join('')}</tbody></table>`;
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  location.reload();
+}
+
+async function loadProfile() {
+  const r = await fetch('/api/profile', { cache: 'no-store' });
+  if (!r.ok) return;
+  const u = await r.json();
+  document.getElementById('prof-name').value = u.full_name || '';
+  document.getElementById('prof-phone').value = u.phone || '';
+  document.getElementById('prof-address').value = u.address || '';
+  document.getElementById('profile-qr-text').textContent = u.qr_code || '';
+  document.getElementById('profile-qr-img').src = `/api/qr/${u.qr_code}?t=${Date.now()}`;
+}
+
+document.getElementById('profile-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      full_name: document.getElementById('prof-name').value.trim(),
+      phone: document.getElementById('prof-phone').value.trim(),
+      address: document.getElementById('prof-address').value.trim()
+    })
+  });
+  if (r.ok) {
+    document.getElementById('prof-msg').textContent = 'Updated!';
+    await loadProfile();
+  }
+});
+
+async function loadShopDirectory() {
+  const r = await fetch('/api/directory/shopkeeper', { cache: 'no-store' });
+  if (!r.ok) return;
+  allShops = await r.json();
+  document.getElementById('shop-names-list').innerHTML = allShops.map(s => `<option value="${s.full_name}"></option>`).join('');
+}
+
+async function onShopSearch() {
+  const q = document.getElementById('shop-search').value.trim().toLowerCase();
+  const dBox = document.getElementById('shop-details-box');
+  const pBox = document.getElementById('shop-products-box');
+  const oBox = document.getElementById('order-action-box');
+  if (!q) {
+    dBox.innerHTML = '';
+    pBox.innerHTML = '';
+    oBox.classList.add('hidden');
+    return;
+  }
+  const m = allShops.find(s => s.full_name.toLowerCase().includes(q) || s.username.toLowerCase() === q);
+  if (!m) {
+    dBox.innerHTML = '<p style="color:#dc2626;">Shop not found.</p>';
+    pBox.innerHTML = '';
+    oBox.classList.add('hidden');
+    return;
+  }
+  selectedShop = m;
+  dBox.innerHTML = `<strong>${m.full_name}</strong> | Phone: ${m.phone || 'N/A'} | QR: ${m.qr_code}`;
+  const r = await fetch(`/api/products/by-owner/${m.username}`, { cache: 'no-store' });
+  shopProds = await r.json();
+  if (!shopProds.length) {
+    pBox.innerHTML = '<p>No items yet.</p>';
+    oBox.classList.add('hidden');
+    return;
+  }
+  pBox.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Select</th>
+          <th>Item</th>
+          <th>Unit</th>
+          <th>Qty (OR) ₹ Rupees</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${shopProds.map(p => `
+          <tr>
+            <td>
+              <input type="checkbox" id="chk-${p.id}" style="width:20px;height:20px;cursor:pointer;"
+                ${p.stock_status === 'Out of Stock' ? 'disabled' : ''}
+                onchange="if(this.checked && document.getElementById('qty-${p.id}').value=='0' && document.getElementById('rs-${p.id}').value=='0'){ document.getElementById('qty-${p.id}').value='1'; } else if(!this.checked){ document.getElementById('qty-${p.id}').value='0'; document.getElementById('rs-${p.id}').value='0'; }">
+            </td>
+            <td>${p.name}</td>
+            <td>${p.unit}</td>
+            <td>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <select id="qty-${p.id}" style="width:92px; padding:4px; margin:0;"
+                  ${p.stock_status === 'Out of Stock' ? 'disabled' : ''}
+                  onchange="if(parseFloat(this.value)>0){ document.getElementById('rs-${p.id}').value='0'; document.getElementById('chk-${p.id}').checked=true; } else if(document.getElementById('rs-${p.id}').value=='0'){ document.getElementById('chk-${p.id}').checked=false; }">
+                  <option value="0">Qty: 0</option>
+                  <option value="0.25">1/4</option>
+                  <option value="0.5">1/2</option>
+                  <option value="0.75">3/4</option>
+                  <option value="1">1</option>
+                  <option value="1.5">1 1/2</option>
+                  <option value="2">2</option>
+                  <option value="5">5</option>
+                </select>
+                <select id="rs-${p.id}" style="width:82px; padding:4px; margin:0;"
+                  ${p.stock_status === 'Out of Stock' ? 'disabled' : ''}
+                  onchange="if(parseFloat(this.value)>0){ document.getElementById('qty-${p.id}').value='0'; document.getElementById('chk-${p.id}').checked=true; } else if(document.getElementById('qty-${p.id}').value=='0'){ document.getElementById('chk-${p.id}').checked=false; }">
+                  <option value="0">₹0</option>
+                  <option value="5">₹5</option>
+                  <option value="10">₹10</option>
+                  <option value="20">₹20</option>
+                  <option value="30">₹30</option>
+                  <option value="50">₹50</option>
+                  <option value="100">₹100</option>
+                  <option value="200">₹200</option>
+                </select>
+              </div>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
   oBox.classList.remove('hidden');
 }
 
-async function startQrScanner(){
+async function startQrScanner() {
   document.getElementById('stop-scan-btn').classList.remove('hidden');
-  if(!html5QrCode) html5QrCode=new Html5Qrcode("qr-reader");
-  try{
-    await html5QrCode.start({facingMode:"environment"},{fps:10,qrbox:{width:220,height:220}},async txt=>{
+  if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
+  try {
+    await html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 220, height: 220 } }, async txt => {
       await stopQrScanner();
-      const r=await fetch('/api/qr/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qr_code:txt.trim()})});
-      const d=await r.json();if(!r.ok||!d.user){alert('Invalid QR');return;}
-      lastScannedUser=d.user;document.getElementById('wa-qr-btn').classList.remove('hidden');
-      if(d.user.role==='shopkeeper'){document.getElementById('shop-search').value=d.user.full_name;onShopSearch();}
-      else{alert(`Scanned: ${d.user.full_name} (${d.user.role})`);}
+      const r = await fetch('/api/qr/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qr_code: txt.trim() })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.user) {
+        alert('Invalid QR');
+        return;
+      }
+      lastScannedUser = d.user;
+      document.getElementById('wa-qr-btn').classList.remove('hidden');
+      if (d.user.role === 'shopkeeper') {
+        document.getElementById('shop-search').value = d.user.full_name;
+        onShopSearch();
+      } else {
+        alert(`Scanned: ${d.user.full_name} (${d.user.role})`);
+      }
     });
-  }catch(err){alert('Allow camera permission on HTTPS link.');document.getElementById('stop-scan-btn').classList.add('hidden');}
+  } catch (err) {
+    alert('Allow camera permission on HTTPS link.');
+    document.getElementById('stop-scan-btn').classList.add('hidden');
+  }
 }
-async function stopQrScanner(){if(html5QrCode&&html5QrCode.isScanning)await html5QrCode.stop();document.getElementById('stop-scan-btn').classList.add('hidden');}
-function shareScannedOnWA(){if(!lastScannedUser)return;const t=`Shop Details:\nName: ${lastScannedUser.full_name}\nPhone: ${lastScannedUser.phone||'N/A'}\nQR: ${lastScannedUser.qr_code}`;window.open(`https://wa.me/?text=${encodeURIComponent(t)}`,'_blank');}
 
-async function placeOrder(){
-  const msg=document.getElementById('order-msg');if(!selectedShop)return;
-  const items=shopProds.map(p=>{
-    const rs=parseFloat(document.getElementById(`rs-${p.id}`)?.value||0);
-    if(rs>0){
-      return {id:p.id,mode:'rupees',rupees:rs,unit_label:`₹${rs} worth`};
-    }
-    const sel=document.getElementById(`qty-${p.id}`);
-    const q=parseFloat(sel?.value||0);
-    const label=sel?sel.options[sel.selectedIndex].text.split(' ')[0]:q;
-    return q>0?{id:p.id,mode:'qty',qty:q,unit_label:`${label} × ${p.unit}`}:null;
+async function stopQrScanner() {
+  if (html5QrCode && html5QrCode.isScanning) await html5QrCode.stop();
+  document.getElementById('stop-scan-btn').classList.add('hidden');
+}
+
+function shareScannedOnWA() {
+  if (!lastScannedUser) return;
+  const t = `Shop Details:\nName: ${lastScannedUser.full_name}\nPhone: ${lastScannedUser.phone || 'N/A'}\nQR: ${lastScannedUser.qr_code}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(t)}`, '_blank');
+}
+
+async function placeOrder() {
+  const msg = document.getElementById('order-msg');
+  if (!selectedShop) return;
+  const items = shopProds.map(p => {
+    const rs = parseFloat(document.getElementById(`rs-${p.id}`)?.value || 0);
+    if (rs > 0) return { id: p.id, mode: 'rupees', rupees: rs, unit_label: `₹${rs} worth` };
+    const sel = document.getElementById(`qty-${p.id}`);
+    const q = parseFloat(sel?.value || 0);
+    const label = sel ? sel.options[sel.selectedIndex].text.split(' ')[0] : q;
+    return q > 0 ? { id: p.id, mode: 'qty', qty: q, unit_label: `${label} × ${p.unit}` } : null;
   }).filter(Boolean);
-  if(!items.length){msg.style.color='#dc2626';msg.textContent='Select at least 1 item.';return;}
-  const r=await fetch('/api/orders/customer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_code:selectedShop.qr_code,shop_phone:selectedShop.phone||'',items})});
-  const d=await r.json();
-  if(r.ok){
-    msg.style.color='#16a34a';
-    msg.textContent=`Placed! Tracking: ${d.tracking_code}`;
-    shopProds.forEach(p=>{
-      const qEl=document.getElementById(`qty-${p.id}`),rEl=document.getElementById(`rs-${p.id}`),c=document.getElementById(`chk-${p.id}`);
-      if(qEl)qEl.value='0';if(rEl)rEl.value='0';if(c)c.checked=false;
+
+  if (!items.length) {
+    msg.style.color = '#dc2626';
+    msg.textContent = 'Select at least 1 item.';
+    return;
+  }
+  const r = await fetch('/api/orders/customer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      shop_code: selectedShop.qr_code,
+      shop_phone: selectedShop.phone || '',
+      items
+    })
+  });
+  const d = await r.json();
+  if (r.ok) {
+    msg.style.color = '#16a34a';
+    msg.textContent = `Placed! Tracking: ${d.tracking_code}`;
+    shopProds.forEach(p => {
+      const qEl = document.getElementById(`qty-${p.id}`);
+      const rEl = document.getElementById(`rs-${p.id}`);
+      const c = document.getElementById(`chk-${p.id}`);
+      if (qEl) qEl.value = '0';
+      if (rEl) rEl.value = '0';
+      if (c) c.checked = false;
     });
     await loadMyOrders();
-  }else{msg.style.color='#dc2626';msg.textContent=d.error||'Failed';}
+  } else {
+    msg.style.color = '#dc2626';
+    msg.textContent = d.error || 'Failed';
+  }
 }
 
-async function loadMyOrders(){
-  const r=await fetch('/api/customer/my-orders',{cache:'no-store'});if(!r.ok)return;myOrders=await r.json();
-  document.getElementById('my-orders-tbody').innerHTML=myOrders.map((o,i)=>{
-    const items=JSON.parse(o.items_json||'[]').map(it=>`${it.name} (${it.unit_label||it.qty})`).join(', ');
-    return `<tr><td>${o.tracking_code}</td><td>${items}</td><td>${o.status}</td><td><strong>${o.estimated_time||'Pending confirmation'}</strong></td><td><button class="btn btn-secondary" onclick="printBill(myOrders[${i}])">🖨 PDF</button> <button class="btn btn-wa" onclick="sendWA(myOrders[${i}])">📲</button></td></tr>`;
+async function loadMyOrders() {
+  const r = await fetch('/api/customer/my-orders', { cache: 'no-store' });
+  if (!r.ok) return;
+  myOrders = await r.json();
+  document.getElementById('my-orders-tbody').innerHTML = myOrders.map((o, i) => {
+    const items = JSON.parse(o.items_json || '[]').map(it => `${it.name} (${it.unit_label || it.qty})`).join(', ');
+    return `
+      <tr>
+        <td><strong>${o.tracking_code}</strong><br><small>${formatDateTime(o.created_at)}</small></td>
+        <td>${items}</td>
+        <td>${o.status}</td>
+        <td><strong>${o.estimated_time || 'Pending confirmation'}</strong></td>
+        <td>
+          <button class="btn btn-wa" onclick="sendBillImageWA(myOrders[${i}])">📲 Bill Image</button>
+          <button class="btn btn-secondary" onclick="printBill(myOrders[${i}])">🖨 PDF</button>
+        </td>
+      </tr>
+    `;
   }).join('');
 }
-function sendWA(o){
-  const items=JSON.parse(o.items_json||'[]').map(i=>`- ${i.name} (${i.unit_label||i.qty})`).join('\n');
-  const msg=`*Inti Kirana Order Copy*\nTracking: ${o.tracking_code}\nStatus: ${o.status}\nEst. Time: ${o.estimated_time||'Pending confirmation'}\n------------------\n${items}`;
-  const rawPh=o.shop_phone||((selectedShop&&selectedShop.phone)?selectedShop.phone:'');
-  const ph=rawPh.replace(/\D/g,'');
-  window.open(ph.length>=10?`https://wa.me/91${ph.slice(-10)}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+
+async function sendBillImageWA(o) {
+  const items = JSON.parse(o.items_json || '[]');
+  const box = document.getElementById('bill-image-container');
+  box.innerHTML = `
+    <div style="text-align:center; border-bottom:2px dashed #333; padding-bottom:8px; margin-bottom:8px;">
+      <h2 style="margin:0; font-size:20px;">INTI KIRANA LIST</h2>
+      <div style="font-size:12px;">Order Receipt Copy</div>
+    </div>
+    <div style="font-size:12px; line-height:1.5; margin-bottom:8px;">
+      <strong>Tracking:</strong> ${o.tracking_code}<br>
+      <strong>Date/Time:</strong> ${formatDateTime(o.created_at)}<br>
+      <strong>Status:</strong> ${o.status}<br>
+      <strong>Est. Time:</strong> ${o.estimated_time || 'Pending confirmation'}
+    </div>
+    <table style="width:100%; border-collapse:collapse; font-size:12px; border-top:1px dashed #333; border-bottom:1px dashed #333;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:5px 0; border-bottom:1px solid #999;">Item</th>
+          <th style="text-align:left; padding:5px 0; border-bottom:1px solid #999;">Qty</th>
+          <th style="text-align:right; padding:5px 0; border-bottom:1px solid #999;">Amt</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map(i => `
+          <tr>
+            <td style="padding:4px 0;">${i.name}</td>
+            <td style="padding:4px 0;">${i.unit_label || i.qty}</td>
+            <td style="text-align:right; padding:4px 0;">₹${i.line_total || i.price || '-'}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    <div style="text-align:right; font-size:16px; font-weight:bold; margin-top:10px;">
+      TOTAL: ₹${o.total_amount || 0}
+    </div>
+    <div style="text-align:center; font-size:11px; margin-top:10px; color:#555;">
+      Thank you for ordering!
+    </div>
+  `;
+
+  try {
+    const canvas = await html2canvas(box, { scale: 2, backgroundColor: '#ffffff' });
+    canvas.toBlob(async (blob) => {
+      const file = new File([blob], `${o.tracking_code}-bill.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: `Bill ${o.tracking_code}` });
+      } else {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${o.tracking_code}-bill.png`;
+        link.click();
+        const rawPh = o.shop_phone || ((selectedShop && selectedShop.phone) ? selectedShop.phone : '');
+        const ph = rawPh.replace(/\D/g, '');
+        if (ph.length >= 10) window.open(`https://wa.me/91${ph.slice(-10)}`, '_blank');
+        alert('Bill Image downloaded! Please attach it in the WhatsApp chat.');
+      }
+    }, 'image/png');
+  } catch (err) {
+    alert('Could not create Bill Image.');
+  }
 }
-function printBill(o){
-  const items=JSON.parse(o.items_json||'[]');
-  const rows=items.map(i=>`<tr><td>${i.name}</td><td>${i.unit_label||i.qty}</td><td style="text-align:right;">₹${i.line_total||i.price||'-'}</td></tr>`).join('');
-  const w=window.open('','','width=450,height=650');
-  w.document.write(`<!DOCTYPE html><html><head><title>Bill - ${o.tracking_code}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111;}.bill-box{border:1px solid #333;padding:14px;border-radius:6px;}h2{margin:0 0 6px;text-align:center;}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}th,td{border:1px solid #ccc;padding:7px;text-align:left;}th{background:#f3f4f6;}.total{text-align:right;font-size:16px;font-weight:bold;margin-top:12px;}.actions{text-align:center;margin-top:16px;}@media print{.actions{display:none;}}</style></head><body><div class="bill-box"><h2>Inti Kirana List</h2><p style="font-size:13px;margin:4px 0;"><strong>Tracking:</strong> ${o.tracking_code}<br><strong>Name:</strong> ${o.customer_name||''}<br><strong>Status:</strong> ${o.status}<br><strong>Est. Time:</strong> ${o.estimated_time||'Pending confirmation'}</p><table><thead><tr><th>Item</th><th>Qty / Worth</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="total">Total: ₹${o.total_amount||0}</div></div><div class="actions"><button onclick="window.print()" style="padding:8px 16px;font-weight:bold;cursor:pointer;">🖨 Print / Save as PDF</button></div></body></html>`);
+
+function printBill(o) {
+  const items = JSON.parse(o.items_json || '[]');
+  const rows = items.map(i => `<tr><td>${i.name}</td><td>${i.unit_label || i.qty}</td><td style="text-align:right;">₹${i.line_total || i.price || '-'}</td></tr>`).join('');
+  const w = window.open('', '', 'width=450,height=650');
+  w.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Bill - ${o.tracking_code}</title>
+      <style>
+        body { font-family: Arial, sans-serif; padding: 18px; color: #111; }
+        .bill-box { border: 1px solid #333; padding: 14px; border-radius: 6px; }
+        h2 { margin: 0 0 6px; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        th, td { border: 1px solid #ccc; padding: 7px; text-align: left; }
+        th { background: #f3f4f6; }
+        .total { text-align: right; font-size: 16px; font-weight: bold; margin-top: 12px; }
+        .actions { text-align: center; margin-top: 16px; }
+        @media print { .actions { display: none; } }
+      </style>
+    </head>
+    <body>
+      <div class="bill-box">
+        <h2>Inti Kirana List</h2>
+        <p style="font-size:13px;margin:4px 0;">
+          <strong>Tracking:</strong> ${o.tracking_code}<br>
+          <strong>Date/Time:</strong> ${formatDateTime(o.created_at)}<br>
+          <strong>Status:</strong> ${o.status}<br>
+          <strong>Est. Time:</strong> ${o.estimated_time || 'Pending confirmation'}
+        </p>
+        <table>
+          <thead><tr><th>Item</th><th>Qty / Worth</th><th style="text-align:right;">Amount</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="total">Total: ₹${o.total_amount || 0}</div>
+      </div>
+      <div class="actions">
+        <button onclick="window.print()" style="padding:8px 16px;font-weight:bold;cursor:pointer;">🖨 Print / Save as PDF</button>
+      </div>
+    </body>
+    </html>
+  `);
   w.document.close();
 }
+
 checkAuth();
 </script>
 </body>
