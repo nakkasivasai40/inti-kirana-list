@@ -4,26 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Customer Portal - Inti Kirana List</title>
+  <link rel="manifest" href="/manifest.json">
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; background: #f3f4f6; color: #1f2937; }
-    header { background: #0f766e; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .container { max-width: 980px; margin: 20px auto; padding: 0 14px; }
-    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    header { background: #0f766e; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    header h2 { margin: 0; font-size: 18px; }
+    .container { max-width: 980px; margin: 18px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     .hidden { display: none; }
-    .btn { padding: 7px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .btn { padding: 7px 11px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
     .btn-primary { background: #0f766e; color: #fff; }
     .btn-green { background: #16a34a; color: #fff; }
     .btn-wa { background: #128c7e; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-secondary { background: #374151; color: #fff; }
-    input { width: 100%; padding: 9px; margin: 6px 0; border: 1px solid #d1d5db; border-radius: 6px; }
+    input { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #d1d5db; border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+    th, td { border: 1px solid #e5e7eb; padding: 7px; text-align: left; }
     th { background: #f9fafb; }
-    .profile-flex { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
-    .qr-box img { width: 120px; height: 120px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
+    .profile-flex { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+    .qr-box img { width: 115px; height: 115px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
     body.dark-mode { background: #111827; color: #f3f4f6; }
     body.dark-mode .card { background: #1f2937; color: #f3f4f6; }
     body.dark-mode input { background: #374151; color: #fff; border-color: #4b5563; }
@@ -34,14 +36,17 @@
 <body>
 <header>
   <h2>Inti Kirana - Customer</h2>
-  <div>
+  <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+    <button id="lang-toggle" class="btn btn-secondary" onclick="toggleLanguage()">తెలుగు</button>
+    <button id="install-btn" class="btn btn-secondary hidden" onclick="installApp()">📲 Install</button>
     <button id="theme-toggle" class="btn btn-secondary" onclick="toggleTheme()">🌙 Dark</button>
-    <button id="logout-btn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+    <button id="logout-btn" class="btn btn-danger hidden" onclick="logout()" data-i18n="logout">Logout</button>
   </div>
 </header>
+
 <div class="container">
-  <!-- Auth (Login / Register / Forgot Password) -->
-  <div id="auth-section" class="card" style="max-width:420px; margin:36px auto;">
+  <!-- Auth -->
+  <div id="auth-section" class="card" style="max-width:420px; margin:34px auto;">
     <div style="display:flex; gap:8px; margin-bottom:10px;">
       <button id="tab-login" class="btn btn-primary" style="flex:1;" onclick="switchTab('login')">Login</button>
       <button id="tab-register" class="btn btn-secondary" style="flex:1;" onclick="switchTab('register')">Register</button>
@@ -76,45 +81,44 @@
   <!-- Dashboard -->
   <div id="dashboard-section" class="hidden">
     <div class="card">
-      <h3 style="margin-top:0;">My Profile & QR Code</h3>
+      <h3 style="margin-top:0;" data-i18n="profileTitle">My Profile & QR Code</h3>
       <div class="profile-flex">
         <div class="qr-box" style="text-align:center;">
           <img id="profile-qr-img" src="" alt="QR">
-          <p id="profile-qr-text" style="font-size:12px; font-weight:bold;"></p>
+          <p id="profile-qr-text" style="font-size:12px; font-weight:bold; margin:4px 0 0;"></p>
         </div>
         <form id="profile-form" style="flex:1; min-width:220px;">
           <input type="text" id="prof-name" placeholder="Full Name" required>
           <input type="text" id="prof-phone" placeholder="Phone">
           <input type="text" id="prof-address" placeholder="Address">
-          <button type="submit" class="btn btn-primary" style="width:100%;">Save Profile</button>
+          <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="saveProfile">Save Profile</button>
           <p id="prof-msg" style="font-size:13px; font-weight:bold;"></p>
         </form>
       </div>
     </div>
 
-    <!-- Search Shop + QR Scanner + WhatsApp Share -->
     <div class="card">
-      <h3 style="margin-top:0;">Search Shop / Scan QR</h3>
+      <h3 style="margin-top:0;" data-i18n="searchTitle">Search Shop / Scan QR</h3>
       <input type="text" id="shop-search" list="shop-names-list" placeholder="Type shop name..." oninput="onShopSearch()">
       <datalist id="shop-names-list"></datalist>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
-        <button class="btn btn-green" onclick="onShopSearch()">Search</button>
-        <button class="btn btn-secondary" onclick="startQrScanner()">📷 Scan QR</button>
-        <button id="stop-scan-btn" class="btn btn-danger hidden" onclick="stopQrScanner()">✖ Stop Camera</button>
-        <button id="wa-qr-btn" class="btn btn-wa hidden" onclick="shareScannedOnWA()">📲 Send QR Details to WhatsApp</button>
+        <button class="btn btn-green" onclick="onShopSearch()" data-i18n="searchBtn">Search</button>
+        <button class="btn btn-secondary" onclick="startVoiceSearch('shop-search')" data-i18n="micBtn">🎤 Mic</button>
+        <button class="btn btn-secondary" onclick="startQrScanner()" data-i18n="scanBtn">📷 Scan QR</button>
+        <button id="stop-scan-btn" class="btn btn-danger hidden" onclick="stopQrScanner()">✖ Stop</button>
+        <button id="wa-qr-btn" class="btn btn-wa hidden" onclick="shareScannedOnWA()">📲 Share QR</button>
       </div>
       <div id="qr-reader" style="width:100%; max-width:300px; margin-top:10px;"></div>
       <div id="shop-details-box" style="margin-top:10px;"></div>
       <div id="shop-products-box" style="overflow-x:auto;"></div>
       <div id="order-action-box" class="hidden" style="margin-top:10px;">
-        <button class="btn btn-primary" onclick="placeOrder()">Place Order</button>
+        <button class="btn btn-primary" onclick="placeOrder()" data-i18n="placeOrder">Place Order</button>
         <p id="order-msg" style="font-size:13px; font-weight:bold;"></p>
       </div>
     </div>
 
-    <!-- My Orders with Est. Time, Print Bill & WhatsApp -->
     <div class="card">
-      <h3 style="margin-top:0;">My Orders (Status, Est. Time, Print / WhatsApp)</h3>
+      <h3 style="margin-top:0;" data-i18n="myOrders">My Orders (Est. Time, Print & WhatsApp)</h3>
       <div style="overflow-x:auto;">
         <table>
           <thead><tr><th>Tracking</th><th>Items</th><th>Status</th><th>Est. Time</th><th>Bill Copy</th></tr></thead>
@@ -126,11 +130,66 @@
 </div>
 
 <script>
-let allShops = [], selectedShop = null, shopProds = [], myOrders = [], lastScannedUser = null, html5QrCode = null;
+const translations = {
+  en: {
+    logout: "Logout", install: "📲 Install", langBtn: "తెలుగు", voiceLang: "en-IN",
+    profileTitle: "My Profile & QR Code", saveProfile: "Save Profile",
+    searchTitle: "Search Shop / Scan QR", searchBtn: "Search", micBtn: "🎤 Mic",
+    scanBtn: "📷 Scan QR", placeOrder: "Place Order", myOrders: "My Orders (Est. Time, Print & WhatsApp)"
+  },
+  te: {
+    logout: "లాగౌట్", install: "📲 ఇన్‌స్టాల్", langBtn: "English", voiceLang: "te-IN",
+    profileTitle: "నా ప్రొఫైల్ & QR కోడ్", saveProfile: "ప్రొఫైల్ సేవ్ చేయండి",
+    searchTitle: "షాప్ వెతకండి / QR స్కాన్", searchBtn: "వెతకండి", micBtn: "🎤 మైక్",
+    scanBtn: "📷 QR స్కాన్", placeOrder: "ఆర్డర్ పెట్టండి", myOrders: "నా ఆర్డర్లు (టైమ్, ప్రింట్ & WhatsApp)"
+  }
+};
+let currentLang = localStorage.getItem('inti-kirana-lang') || 'en';
+function applyLanguage(lang) {
+  currentLang = lang; localStorage.setItem('inti-kirana-lang', lang);
+  const t = translations[lang];
+  document.getElementById('lang-toggle').textContent = t.langBtn;
+  document.getElementById('install-btn').textContent = t.install;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (t[k]) el.textContent = t[k]; });
+}
+function toggleLanguage() { applyLanguage(currentLang === 'en' ? 'te' : 'en'); }
+applyLanguage(currentLang);
+
 function applyTheme(t){document.body.classList.toggle('dark-mode',t==='dark');document.getElementById('theme-toggle').textContent=t==='dark'?'☀️ Light':'🌙 Dark';}
 function toggleTheme(){const n=document.body.classList.contains('dark-mode')?'light':'dark';localStorage.setItem('inti-kirana-theme',n);applyTheme(n);}
 applyTheme(localStorage.getItem('inti-kirana-theme')||'light');
 
+let deferredPrompt = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('install-btn').classList.remove('hidden'); });
+async function installApp() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById('install-btn').classList.add('hidden'); }
+window.addEventListener('appinstalled', () => document.getElementById('install-btn').classList.add('hidden'));
+
+function startVoiceSearch(inputId) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("Use Chrome for Voice Search."); return; }
+  const rec = new SR();
+  rec.lang = translations[currentLang].voiceLang;
+  rec.interimResults = false;
+  rec.onresult = (e) => {
+    const inp = document.getElementById(inputId);
+    if (inp) { inp.value = e.results[0][0].transcript; inp.dispatchEvent(new Event('input')); }
+  };
+  rec.onerror = () => alert("Allow Mic permission and try again.");
+  rec.start();
+}
+
+function changeQty(id, delta) {
+  const qtyInput = document.getElementById(`qty-${id}`);
+  const chk = document.getElementById(`chk-${id}`);
+  if (!qtyInput || qtyInput.disabled) return;
+  let val = parseFloat(qtyInput.value || 0) + delta;
+  if (val < 0) val = 0;
+  qtyInput.value = val;
+  if (chk) chk.checked = val > 0;
+}
+
+let allShops = [], selectedShop = null, shopProds = [], myOrders = [], lastScannedUser = null, html5QrCode = null;
 function switchTab(tab){
   const isL=tab==='login';
   document.getElementById('login-form').classList.toggle('hidden',!isL);
@@ -194,7 +253,18 @@ async function onShopSearch(){
   selectedShop=m;dBox.innerHTML=`<strong>${m.full_name}</strong> | Phone: ${m.phone||'N/A'} | QR: ${m.qr_code}`;
   const r=await fetch(`/api/products/by-owner/${m.username}`,{cache:'no-store'});shopProds=await r.json();
   if(!shopProds.length){pBox.innerHTML='<p>No items yet.</p>';oBox.classList.add('hidden');return;}
-  pBox.innerHTML=`<table><thead><tr><th>Code</th><th>Item</th><th>Unit</th><th>Status</th><th>Qty</th></tr></thead><tbody>${shopProds.map(p=>`<tr><td>${p.item_code||''}</td><td>${p.name}</td><td>${p.unit}</td><td>${p.stock_status}</td><td><input type="number" min="0" value="0" id="qty-${p.id}" style="width:65px;padding:4px;" ${p.stock_status==='Out of Stock'?'disabled':''}></td></tr>`).join('')}</tbody></table>`;
+  pBox.innerHTML=`<table><thead><tr><th>Select</th><th>Item</th><th>Unit</th><th>Status</th><th>Qty (- / +)</th></tr></thead><tbody>${shopProds.map(p=>`
+    <tr>
+      <td><input type="checkbox" id="chk-${p.id}" style="width:20px;height:20px;cursor:pointer;" ${p.stock_status==='Out of Stock'?'disabled':''} onchange="document.getElementById('qty-${p.id}').value=this.checked?1:0;"></td>
+      <td>${p.name}</td><td>${p.unit}</td><td>${p.stock_status}</td>
+      <td>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button type="button" class="btn btn-secondary" style="padding:2px 8px;" onclick="changeQty(${p.id}, -1)">-</button>
+          <input type="number" min="0" value="0" id="qty-${p.id}" style="width:52px;padding:4px;text-align:center;" ${p.stock_status==='Out of Stock'?'disabled':''} oninput="document.getElementById('chk-${p.id}').checked=parseFloat(this.value||0)>0;">
+          <button type="button" class="btn btn-primary" style="padding:2px 8px;" onclick="changeQty(${p.id}, 1)" ${p.stock_status==='Out of Stock'?'disabled':''}>+</button>
+        </div>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
   oBox.classList.remove('hidden');
 }
 
@@ -218,10 +288,10 @@ function shareScannedOnWA(){if(!lastScannedUser)return;const t=`Shop Details:\nN
 async function placeOrder(){
   const msg=document.getElementById('order-msg');if(!selectedShop)return;
   const items=shopProds.map(p=>{const q=parseFloat(document.getElementById(`qty-${p.id}`)?.value||0);return q>0?{id:p.id,qty:q,unit_label:`${q} × ${p.unit}`}:null;}).filter(Boolean);
-  if(!items.length){msg.style.color='#dc2626';msg.textContent='Enter qty for at least 1 item.';return;}
-  const r=await fetch('/api/orders/customer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_code:selectedShop.qr_code,items})});
+  if(!items.length){msg.style.color='#dc2626';msg.textContent='Select at least 1 item.';return;}
+  const r=await fetch('/api/orders/customer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_code:selectedShop.qr_code,shop_phone:selectedShop.phone||'',items})});
   const d=await r.json();
-  if(r.ok){msg.style.color='#16a34a';msg.textContent=`Placed! Tracking: ${d.tracking_code}`;shopProds.forEach(p=>{const i=document.getElementById(`qty-${p.id}`);if(i)i.value='0';});await loadMyOrders();}
+  if(r.ok){msg.style.color='#16a34a';msg.textContent=`Placed! Tracking: ${d.tracking_code}`;shopProds.forEach(p=>{const i=document.getElementById(`qty-${p.id}`),c=document.getElementById(`chk-${p.id}`);if(i)i.value='0';if(c)c.checked=false;});await loadMyOrders();}
   else{msg.style.color='#dc2626';msg.textContent=d.error||'Failed';}
 }
 
@@ -234,8 +304,10 @@ async function loadMyOrders(){
 }
 function sendWA(o){
   const items=JSON.parse(o.items_json||'[]').map(i=>`- ${i.name} (${i.unit_label||i.qty})`).join('\n');
-  const msg=`*Inti Kirana Order Copy*\nTracking: ${o.tracking_code}\nStatus: ${o.status}\nEst. Time: ${o.estimated_time||'Pending confirmation'}\n${items}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+  const msg=`*Inti Kirana Order Copy*\nTracking: ${o.tracking_code}\nStatus: ${o.status}\nEst. Time: ${o.estimated_time||'Pending confirmation'}\n------------------\n${items}`;
+  const rawPh=o.shop_phone||((selectedShop&&selectedShop.phone)?selectedShop.phone:'');
+  const ph=rawPh.replace(/\D/g,'');
+  window.open(ph.length>=10?`https://wa.me/91${ph.slice(-10)}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
 }
 function printBill(o){
   const rows=JSON.parse(o.items_json||'[]').map(i=>`<tr><td>${i.name}</td><td>${i.unit_label||i.qty}</td></tr>`).join('');
