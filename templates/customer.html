@@ -20,7 +20,7 @@
     .btn-wa { background: #128c7e; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-secondary { background: #374151; color: #fff; }
-    input { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #d1d5db; border-radius: 6px; }
+    input, select { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #d1d5db; border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { border: 1px solid #e5e7eb; padding: 7px; text-align: left; }
     th { background: #f9fafb; }
@@ -28,7 +28,7 @@
     .qr-box img { width: 115px; height: 115px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
     body.dark-mode { background: #111827; color: #f3f4f6; }
     body.dark-mode .card { background: #1f2937; color: #f3f4f6; }
-    body.dark-mode input { background: #374151; color: #fff; border-color: #4b5563; }
+    body.dark-mode input, body.dark-mode select { background: #374151; color: #fff; border-color: #4b5563; }
     body.dark-mode th { background: #374151; }
     body.dark-mode th, body.dark-mode td { border-color: #4b5563; }
   </style>
@@ -179,16 +179,6 @@ function startVoiceSearch(inputId) {
   rec.start();
 }
 
-function changeQty(id, delta) {
-  const qtyInput = document.getElementById(`qty-${id}`);
-  const chk = document.getElementById(`chk-${id}`);
-  if (!qtyInput || qtyInput.disabled) return;
-  let val = parseFloat(qtyInput.value || 0) + delta;
-  if (val < 0) val = 0;
-  qtyInput.value = val;
-  if (chk) chk.checked = val > 0;
-}
-
 let allShops = [], selectedShop = null, shopProds = [], myOrders = [], lastScannedUser = null, html5QrCode = null;
 function switchTab(tab){
   const isL=tab==='login';
@@ -253,16 +243,23 @@ async function onShopSearch(){
   selectedShop=m;dBox.innerHTML=`<strong>${m.full_name}</strong> | Phone: ${m.phone||'N/A'} | QR: ${m.qr_code}`;
   const r=await fetch(`/api/products/by-owner/${m.username}`,{cache:'no-store'});shopProds=await r.json();
   if(!shopProds.length){pBox.innerHTML='<p>No items yet.</p>';oBox.classList.add('hidden');return;}
-  pBox.innerHTML=`<table><thead><tr><th>Select</th><th>Item</th><th>Unit</th><th>Status</th><th>Qty (- / +)</th></tr></thead><tbody>${shopProds.map(p=>`
+  pBox.innerHTML=`<table><thead><tr><th>Select</th><th>Item</th><th>Unit</th><th>Status</th><th>Qty (1/4, 1/2...)</th></tr></thead><tbody>${shopProds.map(p=>`
     <tr>
-      <td><input type="checkbox" id="chk-${p.id}" style="width:20px;height:20px;cursor:pointer;" ${p.stock_status==='Out of Stock'?'disabled':''} onchange="document.getElementById('qty-${p.id}').value=this.checked?1:0;"></td>
+      <td><input type="checkbox" id="chk-${p.id}" style="width:20px;height:20px;cursor:pointer;" ${p.stock_status==='Out of Stock'?'disabled':''} onchange="document.getElementById('qty-${p.id}').value=this.checked?'1':'0';"></td>
       <td>${p.name}</td><td>${p.unit}</td><td>${p.stock_status}</td>
       <td>
-        <div style="display:flex; align-items:center; gap:4px;">
-          <button type="button" class="btn btn-secondary" style="padding:2px 8px;" onclick="changeQty(${p.id}, -1)">-</button>
-          <input type="number" min="0" value="0" id="qty-${p.id}" style="width:52px;padding:4px;text-align:center;" ${p.stock_status==='Out of Stock'?'disabled':''} oninput="document.getElementById('chk-${p.id}').checked=parseFloat(this.value||0)>0;">
-          <button type="button" class="btn btn-primary" style="padding:2px 8px;" onclick="changeQty(${p.id}, 1)" ${p.stock_status==='Out of Stock'?'disabled':''}>+</button>
-        </div>
+        <select id="qty-${p.id}" style="width:98px; padding:5px;" ${p.stock_status==='Out of Stock'?'disabled':''} onchange="document.getElementById('chk-${p.id}').checked=parseFloat(this.value)>0;">
+          <option value="0">0</option>
+          <option value="0.25">1/4 (0.25)</option>
+          <option value="0.5">1/2 (0.5)</option>
+          <option value="0.75">3/4 (0.75)</option>
+          <option value="1">1</option>
+          <option value="1.5">1 1/2 (1.5)</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+        </select>
       </td>
     </tr>`).join('')}</tbody></table>`;
   oBox.classList.remove('hidden');
@@ -287,7 +284,12 @@ function shareScannedOnWA(){if(!lastScannedUser)return;const t=`Shop Details:\nN
 
 async function placeOrder(){
   const msg=document.getElementById('order-msg');if(!selectedShop)return;
-  const items=shopProds.map(p=>{const q=parseFloat(document.getElementById(`qty-${p.id}`)?.value||0);return q>0?{id:p.id,qty:q,unit_label:`${q} × ${p.unit}`}:null;}).filter(Boolean);
+  const items=shopProds.map(p=>{
+    const sel=document.getElementById(`qty-${p.id}`);
+    const q=parseFloat(sel?.value||0);
+    const label=sel?sel.options[sel.selectedIndex].text.split(' ')[0]:q;
+    return q>0?{id:p.id,qty:q,unit_label:`${label} × ${p.unit}`}:null;
+  }).filter(Boolean);
   if(!items.length){msg.style.color='#dc2626';msg.textContent='Select at least 1 item.';return;}
   const r=await fetch('/api/orders/customer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_code:selectedShop.qr_code,shop_phone:selectedShop.phone||'',items})});
   const d=await r.json();
