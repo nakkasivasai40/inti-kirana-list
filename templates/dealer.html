@@ -28,6 +28,13 @@
     th { background: #f9fafb; }
     .profile-flex { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
     .qr-box img { width: 115px; height: 115px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; padding: 4px; }
+    /* Stock Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 22px; vertical-align: middle; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #dc2626; transition: .25s; border-radius: 22px; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: #fff; transition: .25s; border-radius: 50%; }
+    .switch input:checked + .slider { background-color: #16a34a; }
+    .switch input:checked + .slider:before { transform: translateX(22px); }
     body.dark-mode { background: #111827; color: #f3f4f6; }
     body.dark-mode .card { background: #1f2937; color: #f3f4f6; }
     body.dark-mode .summary-card { background: #1e3a8a; color: #eff6ff; border-color: #3b82f6; }
@@ -138,14 +145,14 @@
       </form>
       <div style="overflow-x:auto;">
         <table>
-          <thead><tr><th>Code</th><th>Name</th><th>Unit</th><th>Wholesale</th><th>Retail</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Code</th><th>Name</th><th>Unit</th><th>Wholesale</th><th>Retail</th><th>Stock Toggle</th><th>Action</th></tr></thead>
           <tbody id="products-tbody"></tbody>
         </table>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;" data-i18n="ordersTitle">Wholesale Orders (Est. Time, Print & WhatsApp)</h3>
+      <h3 style="margin-top:0;" data-i18n="ordersTitle">Wholesale Orders (Est. Time, PDF & WhatsApp)</h3>
       <div style="overflow-x:auto;">
         <table>
           <thead><tr><th>Tracking</th><th>Shop Code</th><th>Total</th><th>Status & Est. Time</th><th>Bill Copy</th></tr></thead>
@@ -163,14 +170,14 @@ const translations = {
     todayOrders: "Today's Orders", todayTotal: "Today's Total", profileTitle: "Dealer Profile & QR Code",
     saveProfile: "Save Profile", searchShopTitle: "Search Shopkeeper / Scan QR", searchBtn: "Search",
     micBtn: "🎤 Mic", scanBtn: "📷 Scan QR", manageProducts: "Manage Wholesale Products (Add Item)",
-    addItem: "Add Item", ordersTitle: "Wholesale Orders (Est. Time, Print & WhatsApp)"
+    addItem: "Add Item", ordersTitle: "Wholesale Orders (Est. Time, PDF & WhatsApp)"
   },
   te: {
     logout: "లాగౌట్", install: "📲 ఇన్‌స్టాల్", langBtn: "English", voiceLang: "te-IN",
     todayOrders: "ఈరోజు ఆర్డర్లు", todayTotal: "ఈరోజు మొత్తం", profileTitle: "డీలర్ ప్రొఫైల్ & QR కోడ్",
     saveProfile: "ప్రొఫైల్ సేవ్ చేయండి", searchShopTitle: "షాప్ వెతకండి / QR స్కాన్", searchBtn: "వెతకండి",
     micBtn: "🎤 మైక్", scanBtn: "📷 QR స్కాన్", manageProducts: "హోల్‌సేల్ వస్తువుల లిస్ట్",
-    addItem: "వస్తువు యాడ్ చేయండి", ordersTitle: "హోల్‌సేల్ ఆర్డర్లు (టైమ్, ప్రింట్ & WhatsApp)"
+    addItem: "వస్తువు యాడ్ చేయండి", ordersTitle: "హోల్‌సేల్ ఆర్డర్లు (టైమ్, PDF & WhatsApp)"
   }
 };
 let currentLang = localStorage.getItem('inti-kirana-lang') || 'en';
@@ -308,7 +315,28 @@ function shareScannedOnWA(){if(!lastScannedUser)return;const t=`User Details:\nN
 
 async function loadProducts(){
   const r=await fetch('/api/products',{cache:'no-store'});const rows=await r.json();
-  document.getElementById('products-tbody').innerHTML=rows.map(p=>`<tr><td>${p.item_code||''}</td><td>${p.name}</td><td>${p.unit}</td><td>₹${p.wholesale_price||0}</td><td>₹${p.price}</td><td>${p.stock_status}</td><td><button class="btn btn-danger" onclick="delProd(${p.id})">Delete</button></td></tr>`).join('');
+  document.getElementById('products-tbody').innerHTML=rows.map(p=>{
+    const isIn = p.stock_status !== 'Out of Stock';
+    return `
+      <tr>
+        <td>${p.item_code||''}</td><td>${p.name}</td><td>${p.unit}</td><td>₹${p.wholesale_price||0}</td><td>₹${p.price}</td>
+        <td>
+          <label class="switch">
+            <input type="checkbox" ${isIn?'checked':''} onchange="toggleStock(${p.id}, this.checked)">
+            <span class="slider"></span>
+          </label>
+          <span style="font-size:12px;font-weight:bold;margin-left:6px;color:${isIn?'#16a34a':'#dc2626'};">
+            ${isIn?'In Stock':'Out of Stock'}
+          </span>
+        </td>
+        <td><button class="btn btn-danger" onclick="delProd(${p.id})">Delete</button></td>
+      </tr>`;
+  }).join('');
+}
+async function toggleStock(id, isChecked){
+  const r=await fetch(`/api/products/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({stock_status:isChecked?'In Stock':'Out of Stock'})});
+  if(r.ok) await loadProducts();
 }
 document.getElementById('product-form').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -342,7 +370,7 @@ async function loadDealerOrders(){
         <input type="text" id="dtime-${o.tracking_code}" value="${o.estimated_time||''}" placeholder="e.g. Tomorrow 10 AM" style="margin:2px 0; padding:4px;">
         <button class="btn btn-primary" style="padding:4px 8px; margin-top:2px;" onclick="updStatus('${o.tracking_code}', document.getElementById('dst-${o.tracking_code}').value, document.getElementById('dtime-${o.tracking_code}').value)">Save</button>
       </td>
-      <td><button class="btn btn-secondary" onclick="printBill(allDealerOrders[${i}])">🖨</button> <button class="btn btn-wa" onclick="sendWA(allDealerOrders[${i}])">📲</button></td>
+      <td><button class="btn btn-secondary" onclick="printBill(allDealerOrders[${i}])">🖨 PDF</button> <button class="btn btn-wa" onclick="sendWA(allDealerOrders[${i}])">📲</button></td>
     </tr>`).join('');
 }
 async function updStatus(code, status, estimated_time=''){
@@ -357,9 +385,10 @@ function sendWA(o){
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
 }
 function printBill(o){
-  const rows=JSON.parse(o.items_json||'[]').map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td></tr>`).join('');
-  const w=window.open('','','width=400,height=600');
-  w.document.write(`<html><head><title>${o.tracking_code}</title></head><body style="font-family:Arial;padding:14px;"><h2>Wholesale Bill</h2><p>Tracking: ${o.tracking_code}<br>Shop: ${o.shop_code}<br>Est. Time: ${o.estimated_time||'Pending confirmation'}</p><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>Item</th><th>Qty</th></tr>${rows}</table><h3>Total: ₹${o.total_amount}</h3><script>window.print();<\/script></body></html>`);
+  const items=JSON.parse(o.items_json||'[]');
+  const rows=items.map(i=>`<tr><td>${i.name}</td><td>${i.unit_label||i.qty}</td><td style="text-align:right;">₹${i.line_total||i.price||'-'}</td></tr>`).join('');
+  const w=window.open('','','width=450,height=650');
+  w.document.write(`<!DOCTYPE html><html><head><title>Bill - ${o.tracking_code}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111;}.bill-box{border:1px solid #333;padding:14px;border-radius:6px;}h2{margin:0 0 6px;text-align:center;}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}th,td{border:1px solid #ccc;padding:7px;text-align:left;}th{background:#f3f4f6;}.total{text-align:right;font-size:16px;font-weight:bold;margin-top:12px;}.actions{text-align:center;margin-top:16px;}@media print{.actions{display:none;}}</style></head><body><div class="bill-box"><h2>Wholesale Bill</h2><p style="font-size:13px;margin:4px 0;"><strong>Tracking:</strong> ${o.tracking_code}<br><strong>Shop:</strong> ${o.shop_code}<br><strong>Status:</strong> ${o.status}<br><strong>Est. Time:</strong> ${o.estimated_time||'Pending confirmation'}</p><table><thead><tr><th>Item</th><th>Qty / Worth</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="total">Total: ₹${o.total_amount||0}</div></div><div class="actions"><button onclick="window.print()" style="padding:8px 16px;font-weight:bold;cursor:pointer;">🖨 Print / Save as PDF</button></div></body></html>`);
   w.document.close();
 }
 checkAuth();
