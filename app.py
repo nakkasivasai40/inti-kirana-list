@@ -64,6 +64,7 @@ def init_db():
         customer_phone TEXT,
         customer_address TEXT DEFAULT '',
         shop_code TEXT NOT NULL,
+        shop_phone TEXT DEFAULT '',
         items_json TEXT NOT NULL,
         total_amount REAL NOT NULL,
         status TEXT DEFAULT 'Pending',
@@ -79,6 +80,8 @@ def init_db():
         c.execute("ALTER TABLE orders ADD COLUMN customer_username TEXT DEFAULT ''")
     if 'estimated_time' not in order_cols:
         c.execute("ALTER TABLE orders ADD COLUMN estimated_time TEXT DEFAULT 'Pending confirmation'")
+    if 'shop_phone' not in order_cols:
+        c.execute("ALTER TABLE orders ADD COLUMN shop_phone TEXT DEFAULT ''")
 
     c.execute('''CREATE TABLE IF NOT EXISTS dealer_orders (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -522,16 +525,34 @@ def create_customer_order():
     customer_phone = (data.get('customer_phone') or user.get('phone') or '').strip()
     customer_address = (data.get('customer_address') or user.get('address') or '').strip()
     shop_code = (data.get('shop_code') or 'QR-SHOP-001').strip()
+    shop_phone = (data.get('shop_phone') or '').strip()
     raw_items = data.get('items') or []
 
     conn = get_db()
+    if not shop_phone:
+        shop_row = conn.execute('SELECT phone FROM users WHERE qr_code=?', (shop_code,)).fetchone()
+        if shop_row:
+            shop_phone = shop_row['phone'] or ''
+
     items, total_amount = [], 0.0
     for it in raw_items:
+        mode = it.get('mode', 'qty') # 'qty' or 'rupees'
         qty = float(it.get('qty') or 0)
-        if qty <= 0:
-            continue
+        rupees = float(it.get('rupees') or 0)
+
         p = conn.execute('SELECT id, item_code, name, unit, price FROM products WHERE id=?', (it.get('id'),)).fetchone()
-        if p:
+        if not p:
+            continue
+
+        if mode == 'rupees' and rupees > 0:
+            line_total = round(rupees, 2)
+            total_amount += line_total
+            items.append({
+                'id': p['id'], 'item_code': p['item_code'], 'name': p['name'],
+                'unit': p['unit'], 'qty': 0, 'unit_label': f"₹{int(rupees)} worth",
+                'price': float(p['price']), 'line_total': line_total
+            })
+        elif qty > 0:
             line_total = round(float(p['price']) * qty, 2)
             total_amount += line_total
             items.append({
@@ -539,15 +560,16 @@ def create_customer_order():
                 'unit': p['unit'], 'qty': qty, 'unit_label': it.get('unit_label') or f"{qty} × {p['unit']}",
                 'price': float(p['price']), 'line_total': line_total
             })
+
     if not items:
         conn.close()
         return jsonify({'error': 'No valid items selected'}), 400
 
     tracking_code = generate_code('ORD')
     conn.execute(
-        '''INSERT INTO orders (tracking_code, customer_username, customer_name, customer_phone, customer_address, shop_code, items_json, total_amount, status, estimated_time)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 'Pending confirmation')''',
-        (tracking_code, customer_username, customer_name, customer_phone, customer_address, shop_code, json.dumps(items), round(total_amount, 2))
+        '''INSERT INTO orders (tracking_code, customer_username, customer_name, customer_phone, customer_address, shop_code, shop_phone, items_json, total_amount, status, estimated_time)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 'Pending confirmation')''',
+        (tracking_code, customer_username, customer_name, customer_phone, customer_address, shop_code, shop_phone, json.dumps(items), round(total_amount, 2))
     )
     conn.commit()
     conn.close()
