@@ -49,7 +49,6 @@
 </header>
 
 <div class="container">
-  <!-- Login + Forgot Password -->
   <div id="login-section" class="card" style="max-width:400px; margin:36px auto;">
     <h3 style="margin-top:0;">Shopkeeper Login</h3>
     <form id="login-form">
@@ -70,9 +69,7 @@
     </div>
   </div>
 
-  <!-- Dashboard -->
   <div id="dashboard-section" class="hidden">
-    <!-- Today's Total Card -->
     <div class="card summary-card">
       <div>
         <div style="font-size:13px;" data-i18n="todayOrders">Today's Orders</div>
@@ -84,7 +81,6 @@
       </div>
     </div>
 
-    <!-- Profile & QR -->
     <div class="card">
       <h3 style="margin-top:0;" data-i18n="profileTitle">My Profile & QR Code</h3>
       <div class="profile-flex">
@@ -102,7 +98,6 @@
       </div>
     </div>
 
-    <!-- Search Dealer + Mic + QR Scanner -->
     <div class="card">
       <h3 style="margin-top:0;" data-i18n="searchDealerTitle">Search Dealer / Scan QR</h3>
       <input type="text" id="dealer-search" list="dealer-names-list" placeholder="Type dealer name..." oninput="onDealerSearch()">
@@ -119,13 +114,23 @@
       <div id="dealer-products-box" style="overflow-x:auto;"></div>
     </div>
 
-    <!-- Manage Products -->
     <div class="card">
       <h3 style="margin-top:0;" data-i18n="manageProducts">Manage My Products</h3>
       <form id="product-form" class="grid">
         <input type="text" id="prod-code" placeholder="Item Code">
         <input type="text" id="prod-name" placeholder="Product Name" required>
-        <input type="text" id="prod-unit" placeholder="Unit (e.g. 1 kg)" required>
+        <select id="prod-unit" required>
+          <option value="250 g (1/4 kg)">1/4 kg (250 g)</option>
+          <option value="500 g (1/2 kg)">1/2 kg (500 g)</option>
+          <option value="750 g (3/4 kg)">3/4 kg (750 g)</option>
+          <option value="1 kg" selected>1 kg</option>
+          <option value="5 kg">5 kg</option>
+          <option value="10 kg">10 kg</option>
+          <option value="25 kg bag">25 kg bag</option>
+          <option value="500 ml (1/2 L)">1/2 L (500 ml)</option>
+          <option value="1 L">1 L</option>
+          <option value="1 piece">1 piece</option>
+        </select>
         <input type="number" step="0.01" id="prod-price" placeholder="Price" required>
         <select id="prod-status"><option>In Stock</option><option>Low Stock</option><option>Out of Stock</option></select>
         <button type="submit" class="btn btn-primary" data-i18n="addItem">Add Item</button>
@@ -138,7 +143,6 @@
       </div>
     </div>
 
-    <!-- Customer Orders -->
     <div class="card">
       <h3 style="margin-top:0;" data-i18n="ordersTitle">Customer Orders (Est. Time, Print & WhatsApp)</h3>
       <div style="overflow-x:auto;">
@@ -149,7 +153,6 @@
       </div>
     </div>
 
-    <!-- Khata -->
     <div class="card">
       <h3 style="margin-top:0;" data-i18n="khataTitle">Khata (Credit Ledger)</h3>
       <form id="khata-form" class="grid">
@@ -208,7 +211,6 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); defe
 async function installApp() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById('install-btn').classList.add('hidden'); }
 window.addEventListener('appinstalled', () => document.getElementById('install-btn').classList.add('hidden'));
 
-// Voice Search (Mic)
 function startVoiceSearch(inputId) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert("Use Chrome for Voice Search."); return; }
@@ -223,7 +225,6 @@ function startVoiceSearch(inputId) {
   rec.start();
 }
 
-// Notification Sound
 let audioCtx = null, soundEnabled = false, lastOrderCount = null;
 function enableSound() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -302,7 +303,25 @@ async function onDealerSearch(){
   if(!m){dBox.innerHTML='<p style="color:#dc2626;">Dealer not found.</p>';pBox.innerHTML='';return;}
   dBox.innerHTML=`<strong>${m.full_name}</strong> | Phone: ${m.phone||'N/A'} | QR: ${m.qr_code}`;
   const r=await fetch(`/api/products/by-owner/${m.username}`,{cache:'no-store'});const rows=await r.json();
-  pBox.innerHTML=rows.length?`<table><thead><tr><th>Code</th><th>Item</th><th>Unit</th><th>Price</th><th>Status</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${p.item_code||''}</td><td>${p.name}</td><td>${p.unit}</td><td>₹${p.wholesale_price||p.price}</td><td>${p.stock_status}</td></tr>`).join('')}</tbody></table>`:'<p>No items yet.</p>';
+  pBox.innerHTML=rows.length?`<table><thead><tr><th>Select</th><th>Item</th><th>Unit</th><th>Price</th><th>Status</th><th>Qty (1/4, 1/2...)</th></tr></thead><tbody>${rows.map(p=>`
+    <tr>
+      <td><input type="checkbox" id="dchk-${p.id}" style="width:20px;height:20px;cursor:pointer;" ${p.stock_status==='Out of Stock'?'disabled':''} onchange="document.getElementById('dqty-${p.id}').value=this.checked?'1':'0';"></td>
+      <td>${p.name}</td><td>${p.unit}</td><td>₹${p.wholesale_price||p.price}</td><td>${p.stock_status}</td>
+      <td>
+        <select id="dqty-${p.id}" style="width:98px; padding:5px;" ${p.stock_status==='Out of Stock'?'disabled':''} onchange="document.getElementById('dchk-${p.id}').checked=parseFloat(this.value)>0;">
+          <option value="0">0</option>
+          <option value="0.25">1/4 (0.25)</option>
+          <option value="0.5">1/2 (0.5)</option>
+          <option value="0.75">3/4 (0.75)</option>
+          <option value="1">1</option>
+          <option value="1.5">1 1/2 (1.5)</option>
+          <option value="2">2</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="25">25</option>
+        </select>
+      </td>
+    </tr>`).join('')}</tbody></table>`:'<p>No items yet.</p>';
 }
 
 async function startQrScanner(){
@@ -330,7 +349,7 @@ document.getElementById('product-form').addEventListener('submit',async e=>{
   e.preventDefault();
   const r=await fetch('/api/products',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
     item_code:document.getElementById('prod-code').value.trim(),name:document.getElementById('prod-name').value.trim(),
-    unit:document.getElementById('prod-unit').value.trim(),price:document.getElementById('prod-price').value,stock_status:document.getElementById('prod-status').value
+    unit:document.getElementById('prod-unit').value,price:document.getElementById('prod-price').value,stock_status:document.getElementById('prod-status').value
   })});
   if(r.ok){e.target.reset();await loadProducts();}
 });
