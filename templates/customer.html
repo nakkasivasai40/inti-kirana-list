@@ -116,7 +116,7 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;" data-i18n="myOrders">My Orders (Est. Time, Print & WhatsApp)</h3>
+      <h3 style="margin-top:0;" data-i18n="myOrders">My Orders (Est. Time, PDF & WhatsApp)</h3>
       <div style="overflow-x:auto;">
         <table>
           <thead><tr><th>Tracking</th><th>Items</th><th>Status</th><th>Est. Time</th><th>Bill Copy</th></tr></thead>
@@ -133,13 +133,13 @@ const translations = {
     logout: "Logout", install: "📲 Install", langBtn: "తెలుగు", voiceLang: "en-IN",
     profileTitle: "My Profile & QR Code", saveProfile: "Save Profile",
     searchTitle: "Search Shop / Scan QR", searchBtn: "Search", micBtn: "🎤 Mic",
-    scanBtn: "📷 Scan QR", placeOrder: "Place Order", myOrders: "My Orders (Est. Time, Print & WhatsApp)"
+    scanBtn: "📷 Scan QR", placeOrder: "Place Order", myOrders: "My Orders (Est. Time, PDF & WhatsApp)"
   },
   te: {
     logout: "లాగౌట్", install: "📲 ఇన్‌స్టాల్", langBtn: "English", voiceLang: "te-IN",
     profileTitle: "నా ప్రొఫైల్ & QR కోడ్", saveProfile: "ప్రొఫైల్ సేవ్ చేయండి",
     searchTitle: "షాప్ వెతకండి / QR స్కాన్", searchBtn: "వెతకండి", micBtn: "🎤 మైక్",
-    scanBtn: "📷 QR స్కాన్", placeOrder: "ఆర్డర్ పెట్టండి", myOrders: "నా ఆర్డర్లు (టైమ్, ప్రింట్ & WhatsApp)"
+    scanBtn: "📷 QR స్కాన్", placeOrder: "ఆర్డర్ పెట్టండి", myOrders: "నా ఆర్డర్లు (టైమ్, PDF & WhatsApp)"
   }
 };
 let currentLang = localStorage.getItem('inti-kirana-lang') || 'en';
@@ -327,7 +327,7 @@ async function loadMyOrders(){
   const r=await fetch('/api/customer/my-orders',{cache:'no-store'});if(!r.ok)return;myOrders=await r.json();
   document.getElementById('my-orders-tbody').innerHTML=myOrders.map((o,i)=>{
     const items=JSON.parse(o.items_json||'[]').map(it=>`${it.name} (${it.unit_label||it.qty})`).join(', ');
-    return `<tr><td>${o.tracking_code}</td><td>${items}</td><td>${o.status}</td><td><strong>${o.estimated_time||'Pending confirmation'}</strong></td><td><button class="btn btn-secondary" onclick="printBill(myOrders[${i}])">🖨</button> <button class="btn btn-wa" onclick="sendWA(myOrders[${i}])">📲</button></td></tr>`;
+    return `<tr><td>${o.tracking_code}</td><td>${items}</td><td>${o.status}</td><td><strong>${o.estimated_time||'Pending confirmation'}</strong></td><td><button class="btn btn-secondary" onclick="printBill(myOrders[${i}])">🖨 PDF</button> <button class="btn btn-wa" onclick="sendWA(myOrders[${i}])">📲</button></td></tr>`;
   }).join('');
 }
 function sendWA(o){
@@ -338,9 +338,10 @@ function sendWA(o){
   window.open(ph.length>=10?`https://wa.me/91${ph.slice(-10)}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
 }
 function printBill(o){
-  const rows=JSON.parse(o.items_json||'[]').map(i=>`<tr><td>${i.name}</td><td>${i.unit_label||i.qty}</td></tr>`).join('');
-  const w=window.open('','','width=400,height=600');
-  w.document.write(`<html><head><title>${o.tracking_code}</title></head><body style="font-family:Arial;padding:14px;"><h2>Order Copy</h2><p>Tracking: ${o.tracking_code}<br>Status: ${o.status}<br>Est. Time: ${o.estimated_time||'Pending confirmation'}</p><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>Item</th><th>Qty</th></tr>${rows}</table><script>window.print();<\/script></body></html>`);
+  const items=JSON.parse(o.items_json||'[]');
+  const rows=items.map(i=>`<tr><td>${i.name}</td><td>${i.unit_label||i.qty}</td><td style="text-align:right;">₹${i.line_total||i.price||'-'}</td></tr>`).join('');
+  const w=window.open('','','width=450,height=650');
+  w.document.write(`<!DOCTYPE html><html><head><title>Bill - ${o.tracking_code}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#111;}.bill-box{border:1px solid #333;padding:14px;border-radius:6px;}h2{margin:0 0 6px;text-align:center;}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}th,td{border:1px solid #ccc;padding:7px;text-align:left;}th{background:#f3f4f6;}.total{text-align:right;font-size:16px;font-weight:bold;margin-top:12px;}.actions{text-align:center;margin-top:16px;}@media print{.actions{display:none;}}</style></head><body><div class="bill-box"><h2>Inti Kirana List</h2><p style="font-size:13px;margin:4px 0;"><strong>Tracking:</strong> ${o.tracking_code}<br><strong>Name:</strong> ${o.customer_name||''}<br><strong>Status:</strong> ${o.status}<br><strong>Est. Time:</strong> ${o.estimated_time||'Pending confirmation'}</p><table><thead><tr><th>Item</th><th>Qty / Worth</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table><div class="total">Total: ₹${o.total_amount||0}</div></div><div class="actions"><button onclick="window.print()" style="padding:8px 16px;font-weight:bold;cursor:pointer;">🖨 Print / Save as PDF</button></div></body></html>`);
   w.document.close();
 }
 checkAuth();
