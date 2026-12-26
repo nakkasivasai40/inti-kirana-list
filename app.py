@@ -223,9 +223,13 @@ def api_login():
         return jsonify({'error': f'This login is for {expected_role} only'}), 403
 
     user_info = {
-        'id': user['id'], 'username': user['username'], 'role': user['role'],
-        'full_name': user['full_name'], 'phone': user['phone'],
-        'address': user['address'] or '', 'qr_code': user['qr_code']
+        'id': user['id'],
+        'username': user['username'],
+        'role': user['role'],
+        'full_name': user['full_name'],
+        'phone': user['phone'],
+        'address': user['address'] or '',
+        'qr_code': user['qr_code']
     }
     session['user'] = user_info
     return jsonify({'message': 'Login successful', 'user': user_info})
@@ -284,9 +288,13 @@ def customer_register():
     conn.close()
 
     user_info = {
-        'id': user['id'], 'username': user['username'], 'role': user['role'],
-        'full_name': user['full_name'], 'phone': user['phone'],
-        'address': user['address'] or '', 'qr_code': user['qr_code']
+        'id': user['id'],
+        'username': user['username'],
+        'role': user['role'],
+        'full_name': user['full_name'],
+        'phone': user['phone'],
+        'address': user['address'] or '',
+        'qr_code': user['qr_code']
     }
     session['user'] = user_info
     return jsonify({'message': 'Account created', 'user': user_info})
@@ -550,13 +558,17 @@ def create_customer_order():
         if shop_row:
             shop_phone = shop_row['phone'] or ''
 
-    items, total_amount = [], 0.0
+    items = []
+    total_amount = 0.0
     for it in raw_items:
         mode = it.get('mode', 'qty')
         qty = float(it.get('qty') or 0)
         rupees = float(it.get('rupees') or 0)
 
-        p = conn.execute('SELECT id, item_code, name, unit, price FROM products WHERE id=?', (it.get('id'),)).fetchone()
+        p = conn.execute(
+            'SELECT id, item_code, name, unit, price FROM products WHERE id=?',
+            (it.get('id'),)
+        ).fetchone()
         if not p:
             continue
 
@@ -564,17 +576,27 @@ def create_customer_order():
             line_total = round(rupees, 2)
             total_amount += line_total
             items.append({
-                'id': p['id'], 'item_code': p['item_code'], 'name': p['name'],
-                'unit': p['unit'], 'qty': 0, 'unit_label': f"₹{int(rupees)} worth",
-                'price': float(p['price']), 'line_total': line_total
+                'id': p['id'],
+                'item_code': p['item_code'],
+                'name': p['name'],
+                'unit': p['unit'],
+                'qty': 0,
+                'unit_label': f"₹{int(rupees)} worth",
+                'price': float(p['price']),
+                'line_total': line_total
             })
         elif qty > 0:
             line_total = round(float(p['price']) * qty, 2)
             total_amount += line_total
             items.append({
-                'id': p['id'], 'item_code': p['item_code'], 'name': p['name'],
-                'unit': p['unit'], 'qty': qty, 'unit_label': it.get('unit_label') or f"{qty} × {p['unit']}",
-                'price': float(p['price']), 'line_total': line_total
+                'id': p['id'],
+                'item_code': p['item_code'],
+                'name': p['name'],
+                'unit': p['unit'],
+                'qty': qty,
+                'unit_label': it.get('unit_label') or f"{qty} × {p['unit']}",
+                'price': float(p['price']),
+                'line_total': line_total
             })
 
     if not items:
@@ -643,15 +665,24 @@ def khata_api():
         if session['user']['role'] == 'admin':
             rows = conn.execute('SELECT * FROM khata ORDER BY id DESC').fetchall()
         else:
-            rows = conn.execute('SELECT * FROM khata WHERE owner_username=? ORDER BY id DESC', (session['user']['username'],)).fetchall()
+            rows = conn.execute(
+                'SELECT * FROM khata WHERE owner_username=? ORDER BY id DESC',
+                (session['user']['username'],)
+            ).fetchall()
         conn.close()
         return jsonify([dict(r) for r in rows])
 
     data = request.get_json() or {}
     conn.execute(
         'INSERT INTO khata (owner_username, party_name, party_phone, entry_type, amount, note) VALUES (?, ?, ?, ?, ?, ?)',
-        (session['user']['username'], data.get('party_name', '').strip(), data.get('party_phone', '').strip(),
-         data.get('entry_type', 'credit'), float(data.get('amount') or 0), data.get('note', '').strip())
+        (
+            session['user']['username'],
+            data.get('party_name', '').strip(),
+            data.get('party_phone', '').strip(),
+            data.get('entry_type', 'credit'),
+            float(data.get('amount') or 0),
+            data.get('note', '').strip()
+        )
     )
     conn.commit()
     conn.close()
