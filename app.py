@@ -68,7 +68,7 @@ def init_db():
         items_json TEXT NOT NULL,
         total_amount REAL NOT NULL,
         status TEXT DEFAULT 'Pending',
-        estimated_time TEXT DEFAULT 'Pending confirmation',
+        estimated_time TEXT DEFAULT '30 - 45 mins',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )''')
@@ -79,7 +79,7 @@ def init_db():
     if 'customer_username' not in order_cols:
         c.execute("ALTER TABLE orders ADD COLUMN customer_username TEXT DEFAULT ''")
     if 'estimated_time' not in order_cols:
-        c.execute("ALTER TABLE orders ADD COLUMN estimated_time TEXT DEFAULT 'Pending confirmation'")
+        c.execute("ALTER TABLE orders ADD COLUMN estimated_time TEXT DEFAULT '30 - 45 mins'")
     if 'shop_phone' not in order_cols:
         c.execute("ALTER TABLE orders ADD COLUMN shop_phone TEXT DEFAULT ''")
 
@@ -91,14 +91,14 @@ def init_db():
         items_json TEXT NOT NULL,
         total_amount REAL NOT NULL,
         status TEXT DEFAULT 'Pending',
-        estimated_time TEXT DEFAULT 'Pending confirmation',
+        estimated_time TEXT DEFAULT 'Tomorrow Morning',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )''')
 
     d_order_cols = [r[1] for r in c.execute('PRAGMA table_info(dealer_orders)').fetchall()]
     if 'estimated_time' not in d_order_cols:
-        c.execute("ALTER TABLE dealer_orders ADD COLUMN estimated_time TEXT DEFAULT 'Pending confirmation'")
+        c.execute("ALTER TABLE dealer_orders ADD COLUMN estimated_time TEXT DEFAULT 'Tomorrow Morning'")
 
     c.execute('''CREATE TABLE IF NOT EXISTS khata (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -606,12 +606,61 @@ def create_customer_order():
     tracking_code = generate_code('ORD')
     conn.execute(
         '''INSERT INTO orders (tracking_code, customer_username, customer_name, customer_phone, customer_address, shop_code, shop_phone, items_json, total_amount, status, estimated_time)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', 'Pending confirmation')''',
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', '30 - 45 mins')''',
         (tracking_code, customer_username, customer_name, customer_phone, customer_address, shop_code, shop_phone, json.dumps(items), round(total_amount, 2))
     )
     conn.commit()
     conn.close()
     return jsonify({'message': 'Order placed', 'tracking_code': tracking_code})
+
+@app.route('/api/orders/dealer', methods=['POST'])
+@role_required('shopkeeper', 'admin')
+def create_dealer_order():
+    data = request.get_json() or {}
+    shop_code = (data.get('shop_code') or session['user'].get('qr_code') or 'QR-SHOP-001').strip()
+    dealer_code = (data.get('dealer_code') or 'QR-DEALER-001').strip()
+    raw_items = data.get('items') or []
+
+    conn = get_db()
+    items = []
+    total_amount = 0.0
+    for it in raw_items:
+        qty = float(it.get('qty') or 0)
+        if qty <= 0:
+            continue
+        p = conn.execute(
+            'SELECT id, item_code, name, unit, price, wholesale_price FROM products WHERE id=?',
+            (it.get('id'),)
+        ).fetchone()
+        if not p:
+            continue
+        rate = float(p['wholesale_price'] or p['price'])
+        line_total = round(rate * qty, 2)
+        total_amount += line_total
+        items.append({
+            'id': p['id'],
+            'item_code': p['item_code'],
+            'name': p['name'],
+            'unit': p['unit'],
+            'qty': qty,
+            'unit_label': it.get('unit_label') or f"{qty} × {p['unit']}",
+            'price': rate,
+            'line_total': line_total
+        })
+
+    if not items:
+        conn.close()
+        return jsonify({'error': 'No valid items selected'}), 400
+
+    tracking_code = generate_code('DORD')
+    conn.execute(
+        '''INSERT INTO dealer_orders (tracking_code, shop_code, dealer_code, items_json, total_amount, status, estimated_time)
+           VALUES (?, ?, ?, ?, ?, 'Pending', 'Tomorrow Morning')''',
+        (tracking_code, shop_code, dealer_code, json.dumps(items), round(total_amount, 2))
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({'message': 'Dealer order placed', 'tracking_code': tracking_code})
 
 @app.route('/api/customer/my-orders', methods=['GET'])
 @role_required('customer')
