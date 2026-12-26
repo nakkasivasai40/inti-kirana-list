@@ -241,23 +241,40 @@ async function onShopSearch(){
   selectedShop=m;dBox.innerHTML=`<strong>${m.full_name}</strong> | Phone: ${m.phone||'N/A'} | QR: ${m.qr_code}`;
   const r=await fetch(`/api/products/by-owner/${m.username}`,{cache:'no-store'});shopProds=await r.json();
   if(!shopProds.length){pBox.innerHTML='<p>No items yet.</p>';oBox.classList.add('hidden');return;}
-  pBox.innerHTML=`<table><thead><tr><th>Select</th><th>Item</th><th>Unit</th><th>Status</th><th>Qty (1/4, 1/2...)</th></tr></thead><tbody>${shopProds.map(p=>`
+  pBox.innerHTML=`<table><thead><tr><th>Select</th><th>Item</th><th>Unit</th><th>Qty (OR) ₹ Rupees</th></tr></thead><tbody>${shopProds.map(p=>`
     <tr>
-      <td><input type="checkbox" id="chk-${p.id}" style="width:20px;height:20px;cursor:pointer;" ${p.stock_status==='Out of Stock'?'disabled':''} onchange="document.getElementById('qty-${p.id}').value=this.checked?'1':'0';"></td>
-      <td>${p.name}</td><td>${p.unit}</td><td>${p.stock_status}</td>
       <td>
-        <select id="qty-${p.id}" style="width:98px; padding:5px;" ${p.stock_status==='Out of Stock'?'disabled':''} onchange="document.getElementById('chk-${p.id}').checked=parseFloat(this.value)>0;">
-          <option value="0">0</option>
-          <option value="0.25">1/4 (0.25)</option>
-          <option value="0.5">1/2 (0.5)</option>
-          <option value="0.75">3/4 (0.75)</option>
-          <option value="1">1</option>
-          <option value="1.5">1 1/2 (1.5)</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="5">5</option>
-          <option value="10">10</option>
-        </select>
+        <input type="checkbox" id="chk-${p.id}" style="width:20px;height:20px;cursor:pointer;"
+          ${p.stock_status==='Out of Stock'?'disabled':''}
+          onchange="if(this.checked && document.getElementById('qty-${p.id}').value=='0' && document.getElementById('rs-${p.id}').value=='0'){ document.getElementById('qty-${p.id}').value='1'; } else if(!this.checked){ document.getElementById('qty-${p.id}').value='0'; document.getElementById('rs-${p.id}').value='0'; }">
+      </td>
+      <td>${p.name}</td>
+      <td>${p.unit}</td>
+      <td>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <select id="qty-${p.id}" style="width:92px; padding:4px; margin:0;" ${p.stock_status==='Out of Stock'?'disabled':''}
+            onchange="if(parseFloat(this.value)>0){ document.getElementById('rs-${p.id}').value='0'; document.getElementById('chk-${p.id}').checked=true; } else if(document.getElementById('rs-${p.id}').value=='0'){ document.getElementById('chk-${p.id}').checked=false; }">
+            <option value="0">Qty: 0</option>
+            <option value="0.25">1/4</option>
+            <option value="0.5">1/2</option>
+            <option value="0.75">3/4</option>
+            <option value="1">1</option>
+            <option value="1.5">1 1/2</option>
+            <option value="2">2</option>
+            <option value="5">5</option>
+          </select>
+          <select id="rs-${p.id}" style="width:82px; padding:4px; margin:0;" ${p.stock_status==='Out of Stock'?'disabled':''}
+            onchange="if(parseFloat(this.value)>0){ document.getElementById('qty-${p.id}').value='0'; document.getElementById('chk-${p.id}').checked=true; } else if(document.getElementById('qty-${p.id}').value=='0'){ document.getElementById('chk-${p.id}').checked=false; }">
+            <option value="0">₹0</option>
+            <option value="5">₹5</option>
+            <option value="10">₹10</option>
+            <option value="20">₹20</option>
+            <option value="30">₹30</option>
+            <option value="50">₹50</option>
+            <option value="100">₹100</option>
+            <option value="200">₹200</option>
+          </select>
+        </div>
       </td>
     </tr>`).join('')}</tbody></table>`;
   oBox.classList.remove('hidden');
@@ -283,16 +300,27 @@ function shareScannedOnWA(){if(!lastScannedUser)return;const t=`Shop Details:\nN
 async function placeOrder(){
   const msg=document.getElementById('order-msg');if(!selectedShop)return;
   const items=shopProds.map(p=>{
+    const rs=parseFloat(document.getElementById(`rs-${p.id}`)?.value||0);
+    if(rs>0){
+      return {id:p.id,mode:'rupees',rupees:rs,unit_label:`₹${rs} worth`};
+    }
     const sel=document.getElementById(`qty-${p.id}`);
     const q=parseFloat(sel?.value||0);
     const label=sel?sel.options[sel.selectedIndex].text.split(' ')[0]:q;
-    return q>0?{id:p.id,qty:q,unit_label:`${label} × ${p.unit}`}:null;
+    return q>0?{id:p.id,mode:'qty',qty:q,unit_label:`${label} × ${p.unit}`}:null;
   }).filter(Boolean);
   if(!items.length){msg.style.color='#dc2626';msg.textContent='Select at least 1 item.';return;}
   const r=await fetch('/api/orders/customer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_code:selectedShop.qr_code,shop_phone:selectedShop.phone||'',items})});
   const d=await r.json();
-  if(r.ok){msg.style.color='#16a34a';msg.textContent=`Placed! Tracking: ${d.tracking_code}`;shopProds.forEach(p=>{const i=document.getElementById(`qty-${p.id}`),c=document.getElementById(`chk-${p.id}`);if(i)i.value='0';if(c)c.checked=false;});await loadMyOrders();}
-  else{msg.style.color='#dc2626';msg.textContent=d.error||'Failed';}
+  if(r.ok){
+    msg.style.color='#16a34a';
+    msg.textContent=`Placed! Tracking: ${d.tracking_code}`;
+    shopProds.forEach(p=>{
+      const qEl=document.getElementById(`qty-${p.id}`),rEl=document.getElementById(`rs-${p.id}`),c=document.getElementById(`chk-${p.id}`);
+      if(qEl)qEl.value='0';if(rEl)rEl.value='0';if(c)c.checked=false;
+    });
+    await loadMyOrders();
+  }else{msg.style.color='#dc2626';msg.textContent=d.error||'Failed';}
 }
 
 async function loadMyOrders(){
